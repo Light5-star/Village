@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -60,6 +61,9 @@ fun App(navState: NavigationState = rememberNavigationState()) {
         var currentTab by remember { mutableStateOf(AppTab.HOME) }
         var showLogin by remember { mutableStateOf(false) }
         var showDetail by remember { mutableStateOf<DetailRoute?>(null) }
+
+        // 保持 HomeScreen 的滚动位置
+        val homeListState = rememberLazyListState()
 
         // 同步状态到 navState
         LaunchedEffect(currentTab, showLogin, showDetail) {
@@ -200,7 +204,12 @@ private fun DetailScreen(
 ) {
     when (route) {
         is DetailRoute.Attraction -> AttractionDetailScreen(id = route.id, onBack = onBack)
-        is DetailRoute.Product -> ProductDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
+        is DetailRoute.Product -> ProductDetailScreen(
+            id = route.id,
+            onBack = onBack,
+            requireLogin = requireLogin,
+            onGoToCart = { onNavigate(DetailRoute.Cart) }
+        )
         is DetailRoute.News -> NewsDetailScreen(id = route.id, onBack = onBack)
         is DetailRoute.ForumPost -> ForumPostDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
         is DetailRoute.Activity -> ActivityDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)

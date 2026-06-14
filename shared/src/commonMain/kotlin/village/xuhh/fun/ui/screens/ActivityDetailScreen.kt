@@ -20,6 +20,7 @@ import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.Activity
 import village.xuhh.`fun`.model.ActivityRegistration
 import village.xuhh.`fun`.ui.theme.*
+import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun ActivityDetailScreen(
@@ -51,7 +52,7 @@ fun ActivityDetailScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = activity?.title ?: "活动详情",
+            title = "活动详情",
             onBack = onBack
         )
 
@@ -82,7 +83,7 @@ fun ActivityDetailScreen(
                     Spacer(Modifier.height(16.dp))
                     GlassDivider()
                     Spacer(Modifier.height(16.dp))
-                    Text(activity!!.description ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                    Text(formatHtmlContent(activity!!.description ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
                 }
             }
 

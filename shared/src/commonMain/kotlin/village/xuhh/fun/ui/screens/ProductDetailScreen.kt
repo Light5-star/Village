@@ -7,8 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
@@ -17,19 +17,21 @@ import village.xuhh.`fun`.api.ProductApi
 import village.xuhh.`fun`.model.Product
 import village.xuhh.`fun`.viewmodel.CartViewModel
 import village.xuhh.`fun`.ui.theme.*
+import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun ProductDetailScreen(
     id: Long,
     onBack: () -> Unit,
-    requireLogin: ((() -> Unit) -> Unit)
+    requireLogin: ((() -> Unit) -> Unit),
+    onGoToCart: (() -> Unit)? = null
 ) {
     val api: ProductApi = koinInject()
     val cartViewModel: CartViewModel = koinInject()
     var product by remember { mutableStateOf<Product?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
-    var cartMsg by remember { mutableStateOf<String?>(null) }
+    var showCartDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(id) {
         try {
@@ -43,14 +45,9 @@ fun ProductDetailScreen(
         }
     }
 
-    // 加入购物车提示
-    LaunchedEffect(cartMsg) {
-        if (cartMsg != null) cartMsg = null
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = product?.name ?: "商品详情",
+            title = "商品详情",
             onBack = onBack
         )
 
@@ -67,44 +64,79 @@ fun ProductDetailScreen(
                             contentScale = ContentScale.Crop
                         )
                     }
-                    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Text(product!!.name ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                         Spacer(Modifier.height(8.dp))
-                        product!!.originalPrice?.let {
-                            Text("原价：¥$it", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
+                        // 当前价格
+                        Text("¥${product!!.price ?: 0}", style = MaterialTheme.typography.headlineSmall, color = AppColors.accent, fontWeight = FontWeight.Bold)
+                        product!!.originalPrice?.let { orig ->
+                            if (orig > (product!!.price ?: 0.0)) {
+                                Text("原价：¥$orig", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
+                            }
                         }
-                        Text("销量：${product!!.sales ?: 0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(top = 4.dp))
+                        Spacer(Modifier.height(4.dp))
+                        Text("销量：${product!!.sales ?: 0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
                         Spacer(Modifier.height(16.dp))
                         GlassDivider()
                         Spacer(Modifier.height(16.dp))
-                        Text(product!!.description ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                        Text(formatHtmlContent(product!!.description ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
                     }
                 }
 
-                // 底部操作栏
+                // 底部操作栏：加购物车 + 立即购买
                 GlassCard(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     alpha = 0.15f
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("¥${product!!.price ?: 0}", style = MaterialTheme.typography.headlineSmall, color = AppColors.accent)
                         GlassButton(
                             text = "加入购物车",
                             onClick = {
                                 requireLogin {
                                     cartViewModel.addToCart(product!!.id ?: 0) {
-                                        cartMsg = "已加入购物车"
+                                        showCartDialog = true
                                     }
                                 }
-                            }
+                            },
+                            isPrimary = false,
+                            modifier = Modifier.weight(1f)
+                        )
+                        GlassButton(
+                            text = "立即购买",
+                            onClick = {
+                                requireLogin {
+                                    cartViewModel.addToCart(product!!.id ?: 0) {
+                                        onGoToCart?.invoke()
+                                    }
+                                }
+                            },
+                            isPrimary = true,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             }
         }
+    }
+
+    // 加入购物车成功弹窗
+    if (showCartDialog) {
+        AlertDialog(
+            onDismissRequest = { showCartDialog = false },
+            title = { Text("已加入购物车", color = AppColors.textPrimary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCartDialog = false
+                    onGoToCart?.invoke()
+                }) { Text("去购物车", color = AppColors.accent) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCartDialog = false }) { Text("继续逛逛", color = AppColors.textSecondary) }
+            }
+        )
     }
 }

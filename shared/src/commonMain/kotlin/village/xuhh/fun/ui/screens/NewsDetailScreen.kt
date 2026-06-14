@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -16,6 +15,7 @@ import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.api.NewsApi
 import village.xuhh.`fun`.model.News
 import village.xuhh.`fun`.ui.theme.*
+import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
@@ -38,7 +38,7 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = news?.title ?: "资讯详情",
+            title = "资讯详情",
             onBack = onBack
         )
 
@@ -55,7 +55,7 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
                             contentScale = ContentScale.Crop
                         )
                     }
-                    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Text(news!!.title ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                         Spacer(Modifier.height(8.dp))
                         Row {
@@ -66,7 +66,7 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
                         Spacer(Modifier.height(16.dp))
                         GlassDivider()
                         Spacer(Modifier.height(16.dp))
-                        Text(news!!.content ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                        Text(formatHtmlContent(news!!.content ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
                     }
                 }
             }

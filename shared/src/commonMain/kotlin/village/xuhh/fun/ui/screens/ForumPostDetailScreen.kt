@@ -16,6 +16,7 @@ import village.xuhh.`fun`.model.ForumComment
 import village.xuhh.`fun`.model.ForumCommentCreateRequest
 import village.xuhh.`fun`.model.ForumPost
 import village.xuhh.`fun`.ui.theme.*
+import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun ForumPostDetailScreen(
@@ -49,7 +50,7 @@ fun ForumPostDetailScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = post?.title ?: "帖子详情",
+            title = "帖子详情",
             onBack = onBack
         )
 
@@ -85,7 +86,7 @@ fun ForumPostDetailScreen(
                     Spacer(Modifier.height(12.dp))
                     GlassDivider()
                     Spacer(Modifier.height(12.dp))
-                    Text(post!!.content ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                    Text(formatHtmlContent(post!!.content ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
                     if (post!!.adminReply != null) {
                         Spacer(Modifier.height(16.dp))
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
