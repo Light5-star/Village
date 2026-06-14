@@ -78,7 +78,7 @@ private fun CartItemCard(item: CartItem, onUpdateQuantity: (Int) -> Unit, onRemo
         Row(modifier = Modifier.padding(8.dp).height(90.dp)) {
             item.productImage?.let { img ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + img,
+                    model = HttpClientFactory.BASE_URL + img,
                     contentDescription = item.productName,
                     modifier = Modifier.width(90.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop

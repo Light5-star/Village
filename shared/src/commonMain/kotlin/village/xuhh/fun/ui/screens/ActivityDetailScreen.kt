@@ -79,7 +79,7 @@ fun ActivityDetailScreen(
             Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
                 activity!!.coverImage?.let { img ->
                     AsyncImage(
-                        model = HttpClientFactory.BASE_URL + "/file/download/" + img,
+                        model = HttpClientFactory.BASE_URL + img,
                         contentDescription = activity!!.title,
                         modifier = Modifier.fillMaxWidth().height(200.dp),
                         contentScale = ContentScale.Crop

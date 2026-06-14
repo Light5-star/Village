@@ -6,6 +6,7 @@ import village.xuhh.`fun`.viewmodel.HomeViewModel
 import village.xuhh.`fun`.viewmodel.CartViewModel
 import village.xuhh.`fun`.viewmodel.OrderViewModel
 import village.xuhh.`fun`.viewmodel.AddressViewModel
+import village.xuhh.`fun`.viewmodel.ProfileViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -38,4 +39,5 @@ val appModule: Module = module {
     factory { CartViewModel(get()) }
     factory { OrderViewModel(get()) }
     factory { AddressViewModel(get()) }
+    factory { ProfileViewModel(get(), get()) }
 }

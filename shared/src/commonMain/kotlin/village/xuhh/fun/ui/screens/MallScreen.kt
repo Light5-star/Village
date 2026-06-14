@@ -128,9 +128,9 @@ fun MallScreen(
 private fun ProductListItem(product: Product, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.height(120.dp)) {
-            product.imageUrl?.let { url ->
+            product.coverImage?.let { url ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                    model = HttpClientFactory.BASE_URL + url,
                     contentDescription = product.name,
                     modifier = Modifier.width(140.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop

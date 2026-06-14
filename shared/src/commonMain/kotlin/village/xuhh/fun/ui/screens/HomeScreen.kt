@@ -151,9 +151,9 @@ private fun QuickEntry(label: String, onClick: () -> Unit) {
 private fun AttractionCard(attraction: Attraction, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.height(100.dp)) {
-            attraction.imageUrl?.let { url ->
+            attraction.coverImage?.let { url ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                    model = HttpClientFactory.BASE_URL + url,
                     contentDescription = attraction.name,
                     modifier = Modifier.width(120.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop
@@ -171,9 +171,9 @@ private fun AttractionCard(attraction: Attraction, onClick: () -> Unit) {
 private fun ProductCard(product: Product, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.height(100.dp)) {
-            product.imageUrl?.let { url ->
+            product.coverImage?.let { url ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                    model = HttpClientFactory.BASE_URL + url,
                     contentDescription = product.name,
                     modifier = Modifier.width(120.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop

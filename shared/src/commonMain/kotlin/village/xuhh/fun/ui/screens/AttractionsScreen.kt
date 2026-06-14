@@ -163,9 +163,9 @@ fun AttractionsScreen(
 private fun AttractionListItem(attraction: Attraction, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.height(120.dp)) {
-            attraction.imageUrl?.let { url ->
+            attraction.coverImage?.let { url ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                    model = HttpClientFactory.BASE_URL + url,
                     contentDescription = attraction.name,
                     modifier = Modifier.width(140.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop

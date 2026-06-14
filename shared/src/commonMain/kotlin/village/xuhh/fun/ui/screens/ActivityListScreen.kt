@@ -106,7 +106,7 @@ private fun ActivityListItem(activity: Activity, onClick: () -> Unit) {
         Row(modifier = Modifier.height(100.dp)) {
             activity.coverImage?.let { img ->
                 AsyncImage(
-                    model = HttpClientFactory.BASE_URL + "/file/download/" + img,
+                    model = HttpClientFactory.BASE_URL + img,
                     contentDescription = activity.title,
                     modifier = Modifier.width(120.dp).fillMaxHeight(),
                     contentScale = ContentScale.Crop

@@ -51,9 +51,9 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
             error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
             news != null -> {
                 Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-                    news!!.imageUrl?.let { url ->
+                    news!!.coverImage?.let { url ->
                         AsyncImage(
-                            model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                            model = HttpClientFactory.BASE_URL + url,
                             contentDescription = news!!.title,
                             modifier = Modifier.fillMaxWidth().height(200.dp),
                             contentScale = ContentScale.Crop

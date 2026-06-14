@@ -35,6 +35,18 @@ class AuthApi(private val client: HttpClient) {
 
     suspend fun logout(): ApiResponse<Unit> =
         client.post("${API}auth/logout").body()
+
+    suspend fun updateProfile(request: UserUpdateRequest): ApiResponse<Unit> =
+        client.put("${API}user/profile") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun changePassword(oldPassword: String, newPassword: String): ApiResponse<Unit> =
+        client.put("${API}user/change-password") {
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("oldPassword" to oldPassword, "newPassword" to newPassword))
+        }.body()
 }
 
 class HomeApi(private val client: HttpClient) {

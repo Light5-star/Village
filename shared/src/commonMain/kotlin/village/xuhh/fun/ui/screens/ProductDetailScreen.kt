@@ -80,9 +80,9 @@ fun ProductDetailScreen(
             error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
             product != null -> {
                 Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-                    product!!.imageUrl?.let { url ->
+                    product!!.coverImage?.let { url ->
                         AsyncImage(
-                            model = HttpClientFactory.BASE_URL + "/file/download/" + url,
+                            model = HttpClientFactory.BASE_URL + url,
                             contentDescription = product!!.name,
                             modifier = Modifier.fillMaxWidth().height(240.dp),
                             contentScale = ContentScale.Crop

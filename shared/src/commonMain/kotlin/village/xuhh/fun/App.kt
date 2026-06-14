@@ -89,7 +89,10 @@ fun App() {
                             onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
                             onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } },
                             onCartClick = { requireLogin { showDetail = DetailRoute.Cart } },
-                            onChatClick = { showDetail = DetailRoute.Chat }
+                            onChatClick = { showDetail = DetailRoute.Chat },
+                            onEditProfileClick = { requireLogin { showDetail = DetailRoute.EditProfile } },
+                            onMyActivitiesClick = { requireLogin { showDetail = DetailRoute.MyActivities } },
+                            onMyPostsClick = { requireLogin { showDetail = DetailRoute.MyPosts } }
                         )
                     }
                 }
@@ -112,6 +115,9 @@ sealed class DetailRoute {
     data object Chat : DetailRoute()
     data object ActivityList : DetailRoute()
     data object Disease : DetailRoute()
+    data object EditProfile : DetailRoute()
+    data object MyActivities : DetailRoute()
+    data object MyPosts : DetailRoute()
 }
 
 @Composable
@@ -138,5 +144,11 @@ private fun DetailScreen(
             onBack = onBack
         )
         is DetailRoute.Disease -> DiseaseScreen(onBack = onBack)
+        is DetailRoute.EditProfile -> EditProfileScreen(onBack = onBack)
+        is DetailRoute.MyActivities -> MyActivitiesScreen(onBack = onBack)
+        is DetailRoute.MyPosts -> MyPostsScreen(
+            onPostClick = { onNavigate(DetailRoute.ForumPost(it)) },
+            onBack = onBack
+        )
     }
 }
