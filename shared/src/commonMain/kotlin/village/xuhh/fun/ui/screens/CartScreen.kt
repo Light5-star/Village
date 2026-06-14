@@ -48,7 +48,7 @@ fun CartScreen(
                 BottomAppBar {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("已选 ${selectedItems.size} 件", style = MaterialTheme.typography.bodyMedium)
-                        Text("¥${String.format("%.2f", totalPrice)}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("¥${(totalPrice * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.weight(1f))
                         Button(onClick = { /* TODO: 结算 */ }, enabled = selectedItems.isNotEmpty()) {
                             Text("结算(${selectedItems.size})")
@@ -95,7 +95,7 @@ private fun CartItemCard(item: CartItem, onUpdateQuantity: (Int) -> Unit, onRemo
             }
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = onRemove) { Text("删除", style = MaterialTheme.typography.bodySmall) }
-                Text("小计: ¥${String.format("%.2f", item.totalPrice ?: 0.0)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text("小计: ¥${((item.totalPrice ?: 0.0) * 100).toInt() / 100.0}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

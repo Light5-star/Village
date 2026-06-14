@@ -69,7 +69,8 @@ fun App() {
                             onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
                             onProductClick = { showDetail = DetailRoute.Product(it) },
                             onNewsClick = { showDetail = DetailRoute.News(it) },
-                            onActivityClick = { showDetail = DetailRoute.ActivityList }
+                            onActivityClick = { showDetail = DetailRoute.ActivityList },
+                            onDiseaseClick = { showDetail = DetailRoute.Disease }
                         )
                         AppTab.ATTRACTIONS -> AttractionsScreen(
                             onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
@@ -110,6 +111,7 @@ sealed class DetailRoute {
     data object CreatePost : DetailRoute()
     data object Chat : DetailRoute()
     data object ActivityList : DetailRoute()
+    data object Disease : DetailRoute()
 }
 
 @Composable
@@ -135,5 +137,6 @@ private fun DetailScreen(
             onActivityClick = { onNavigate(DetailRoute.Activity(it)) },
             onBack = onBack
         )
+        is DetailRoute.Disease -> DiseaseScreen(onBack = onBack)
     }
 }

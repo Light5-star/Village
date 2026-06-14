@@ -73,7 +73,7 @@ private fun OrderCard(order: Order, onCancel: () -> Unit, onConfirm: () -> Unit)
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("实付: ¥${String.format("%.2f", order.actualAmount ?: 0.0)}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text("实付: ¥${((order.actualAmount ?: 0.0) * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Row {
                     when (order.orderStatus) {
                         1 -> OutlinedButton(onClick = onCancel) { Text("取消") }

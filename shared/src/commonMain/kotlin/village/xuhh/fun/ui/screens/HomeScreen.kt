@@ -24,7 +24,8 @@ fun HomeScreen(
     onAttractionClick: (Long) -> Unit = {},
     onProductClick: (Long) -> Unit = {},
     onNewsClick: (Long) -> Unit = {},
-    onActivityClick: () -> Unit = {}
+    onActivityClick: () -> Unit = {},
+    onDiseaseClick: () -> Unit = {}
 ) {
     val viewModel: HomeViewModel = koinInject()
     val homeData by viewModel.homeData.collectAsState()
@@ -61,7 +62,7 @@ fun HomeScreen(
                         QuickEntry("景点", onClick = { /* 已在景点Tab */ })
                         QuickEntry("活动", onClick = onActivityClick)
                         QuickEntry("商城", onClick = { /* 已在商城Tab */ })
-                        QuickEntry("客服", onClick = { /* 从个人中心进入 */ })
+                        QuickEntry("病虫害", onClick = onDiseaseClick)
                     }
                 }
 

@@ -7,7 +7,11 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.request.forms.formData
+import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 import village.xuhh.`fun`.model.*
@@ -292,6 +296,42 @@ class AddressApi(private val client: HttpClient) {
 
     suspend fun setDefault(id: Long): ApiResponse<Unit> =
         client.put("${API}addresses/$id/default").body()
+}
+
+class DiseaseApi(private val client: HttpClient) {
+
+    suspend fun uploadImage(imageBytes: ByteArray, fileName: String): ApiResponse<String> =
+        client.submitFormWithBinaryData(
+            url = "${API}disease/upload/image",
+            formData = formData {
+                append("file", imageBytes, Headers.build {
+                    append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
+                    append(HttpHeaders.ContentType, "image/*")
+                })
+            }
+        ).body()
+
+    suspend fun detectImage(
+        imageUrl: String,
+        kind: String,
+        conf: Double = 0.25,
+        username: String = "anonymous"
+    ): ApiResponse<DiseaseDetectionResult> =
+        client.post("${API}disease/detect/image") {
+            url.parameters.append("imageUrl", imageUrl)
+            url.parameters.append("kind", kind)
+            url.parameters.append("conf", conf.toString())
+            url.parameters.append("username", username)
+        }.body()
+
+    suspend fun getImageRecords(page: Int = 1, pageSize: Int = 10): ApiResponse<PageResponse<DiseaseRecord>> =
+        client.get("${API}disease/record/img/list") {
+            url.parameters.append("page", page.toString())
+            url.parameters.append("pageSize", pageSize.toString())
+        }.body()
+
+    suspend fun deleteImageRecord(id: Long): ApiResponse<Unit> =
+        client.delete("${API}disease/record/img/$id").body()
 }
 
 @Serializable
