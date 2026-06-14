@@ -26,7 +26,8 @@ import village.xuhh.`fun`.ui.theme.*
 
 @Composable
 fun AttractionsScreen(
-    onAttractionClick: (Long) -> Unit = {}
+    onAttractionClick: (Long) -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val api: AttractionApi = koinInject()
     val scope = rememberCoroutineScope()
@@ -78,6 +79,7 @@ fun AttractionsScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
             title = "景点导览",
+            onBack = onBack,
             actions = {
                 if (showSearch) {
                     TextButton(onClick = {

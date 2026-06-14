@@ -45,7 +45,7 @@ fun HomeScreen(
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxSize().statusBarsPadding()
+        modifier = Modifier.fillMaxSize()
     ) {
         // 顶部标题
         item {
@@ -174,12 +174,12 @@ private fun QuickEntry(icon: String, label: String, onClick: () -> Unit) {
         border = BorderStroke(1.dp, AppColors.glassBorder.copy(alpha = 0.15f))
     ) {
         Column(
-            modifier = Modifier.width(80.dp).height(72.dp),
+            modifier = Modifier.width(64.dp).height(64.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(icon, fontSize = 24.sp, color = AppColors.accent)
-            Spacer(Modifier.height(6.dp))
+            Text(icon, fontSize = 22.sp, color = AppColors.accent)
+            Spacer(Modifier.height(4.dp))
             Text(label, color = AppColors.textSecondary, style = MaterialTheme.typography.labelSmall)
         }
     }

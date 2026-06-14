@@ -1,7 +1,9 @@
 package village.xuhh.`fun`
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -12,6 +14,8 @@ import village.xuhh.`fun`.api.TokenStorage
 import village.xuhh.`fun`.di.appModule
 
 class MainActivity : ComponentActivity() {
+    private var lastBackTime = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -27,9 +31,26 @@ class MainActivity : ComponentActivity() {
         val tokenStorage = GlobalContext.get().get<TokenStorage>()
         tokenStorage.init(this@MainActivity)
 
+        val navState = NavigationState()
+
         setContent {
-            App()
+            App(navState = navState)
         }
+
+        onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!navState.navigateBack()) {
+                    // 在根页面，双击退出
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackTime < 2000) {
+                        finish()
+                    } else {
+                        lastBackTime = now
+                        Toast.makeText(this@MainActivity, "再按一次退出应用", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        })
     }
 }
 

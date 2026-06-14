@@ -20,8 +20,39 @@ import village.xuhh.`fun`.navigation.AppTab
 import village.xuhh.`fun`.ui.screens.*
 import village.xuhh.`fun`.ui.theme.*
 
+/**
+ * 导航状态，用于暴露给 Android 端处理返回键
+ */
+class NavigationState {
+    var currentTab: AppTab = AppTab.HOME
+        private set
+    var showLogin: Boolean = false
+        private set
+    var showDetail: DetailRoute? = null
+        private set
+
+    internal var onNavigateBack: (() -> Boolean)? = null
+
+    internal fun update(tab: AppTab, login: Boolean, detail: DetailRoute?) {
+        currentTab = tab
+        showLogin = login
+        showDetail = detail
+    }
+
+    /** 在首页且没有详情页时返回 true */
+    val isAtRoot: Boolean get() = currentTab == AppTab.HOME && showDetail == null && !showLogin
+
+    /** 执行返回操作，返回 true 表示成功返回，false 表示已在根页面 */
+    fun navigateBack(): Boolean = onNavigateBack?.invoke() ?: false
+}
+
 @Composable
-fun App() {
+fun rememberNavigationState(): NavigationState {
+    return remember { NavigationState() }
+}
+
+@Composable
+fun App(navState: NavigationState = rememberNavigationState()) {
     var isLightTheme by remember { mutableStateOf(false) }
 
     GlassTheme(isLight = isLightTheme) {
@@ -29,6 +60,21 @@ fun App() {
         var currentTab by remember { mutableStateOf(AppTab.HOME) }
         var showLogin by remember { mutableStateOf(false) }
         var showDetail by remember { mutableStateOf<DetailRoute?>(null) }
+
+        // 同步状态到 navState
+        LaunchedEffect(currentTab, showLogin, showDetail) {
+            navState.update(currentTab, showLogin, showDetail)
+        }
+
+        // 处理返回导航
+        navState.onNavigateBack = {
+            when {
+                showLogin -> { showLogin = false; true }
+                showDetail != null -> { showDetail = null; true }
+                currentTab != AppTab.HOME -> { currentTab = AppTab.HOME; true }
+                else -> false
+            }
+        }
 
         val requireLogin: (() -> Unit) -> Unit = { action ->
             if (tokenManager.isLoggedIn) action()
@@ -95,9 +141,6 @@ fun App() {
                                 onActivityClick = { showDetail = DetailRoute.ActivityList },
                                 onDiseaseClick = { showDetail = DetailRoute.Disease }
                             )
-                            AppTab.ATTRACTIONS -> AttractionsScreen(
-                                onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
-                            )
                             AppTab.MALL -> MallScreen(
                                 onProductClick = { showDetail = DetailRoute.Product(it) }
                             )
@@ -144,6 +187,8 @@ sealed class DetailRoute {
     data object EditProfile : DetailRoute()
     data object MyActivities : DetailRoute()
     data object MyPosts : DetailRoute()
+    data object NewsList : DetailRoute()
+    data object AttractionList : DetailRoute()
 }
 
 @Composable
@@ -174,6 +219,14 @@ private fun DetailScreen(
         is DetailRoute.MyActivities -> MyActivitiesScreen(onBack = onBack)
         is DetailRoute.MyPosts -> MyPostsScreen(
             onPostClick = { onNavigate(DetailRoute.ForumPost(it)) },
+            onBack = onBack
+        )
+        is DetailRoute.NewsList -> NewsListScreen(
+            onNewsClick = { onNavigate(DetailRoute.News(it)) },
+            onBack = onBack
+        )
+        is DetailRoute.AttractionList -> AttractionsScreen(
+            onAttractionClick = { onNavigate(DetailRoute.Attraction(it)) },
             onBack = onBack
         )
     }
