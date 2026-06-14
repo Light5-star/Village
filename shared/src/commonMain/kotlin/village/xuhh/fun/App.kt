@@ -1,47 +1,61 @@
 package village.xuhh.`fun`
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import village.shared.generated.resources.Res
-import village.shared.generated.resources.compose_multiplatform
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import village.xuhh.`fun`.navigation.AppTab
+import village.xuhh.`fun`.ui.screens.*
 
 @Composable
-@Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+        var currentTab by remember { mutableStateOf(AppTab.HOME) }
+        var showLogin by remember { mutableStateOf(false) }
+
+        if (showLogin) {
+            LoginScreen(
+                onLoginSuccess = { showLogin = false },
+                onBack = { showLogin = false }
+            )
+        } else {
+            Scaffold(
+                bottomBar = {
+                    NavigationBar {
+                        AppTab.entries.forEach { tab ->
+                            NavigationBarItem(
+                                icon = {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            tab.iconChar,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                },
+                                label = { Text(tab.label) },
+                                selected = currentTab == tab,
+                                onClick = { currentTab = tab }
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Box(modifier = Modifier.padding(innerPadding)) {
+                    when (currentTab) {
+                        AppTab.HOME -> HomeScreen()
+                        AppTab.ATTRACTIONS -> AttractionsScreen()
+                        AppTab.MALL -> MallScreen()
+                        AppTab.FORUM -> ForumScreen()
+                        AppTab.PROFILE -> ProfileScreen(
+                            onLoginClick = { showLogin = true },
+                            onLogoutClick = { currentTab = AppTab.HOME }
+                        )
+                    }
                 }
             }
         }
