@@ -7,8 +7,9 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 val appModule: Module = module {
-    // TokenManager
-    single { TokenManager() }
+    // Storage & TokenManager
+    single { TokenStorage() }
+    single { TokenManager(get()) }
 
     // HTTP Client
     single { HttpClientFactory(get()).create() }

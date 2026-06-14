@@ -17,7 +17,10 @@ import village.xuhh.`fun`.viewmodel.AuthUiState
 @Composable
 fun ProfileScreen(
     onLoginClick: () -> Unit = {},
-    onLogoutClick: () -> Unit = {}
+    onLogoutClick: () -> Unit = {},
+    onOrderClick: () -> Unit = {},
+    onAddressClick: () -> Unit = {},
+    onChangePasswordClick: () -> Unit = {}
 ) {
     val viewModel: AuthViewModel = koinInject()
     val tokenManager: TokenManager = koinInject()
@@ -46,7 +49,6 @@ fun ProfileScreen(
             Spacer(Modifier.height(32.dp))
 
             if (tokenManager.isLoggedIn) {
-                // 已登录状态
                 Surface(
                     modifier = Modifier.size(80.dp),
                     shape = MaterialTheme.shapes.large,
@@ -65,13 +67,12 @@ fun ProfileScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // 功能菜单
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    ProfileMenuItem("我的订单") {}
-                    ProfileMenuItem("我的地址") {}
+                    ProfileMenuItem("我的订单", onClick = onOrderClick)
+                    ProfileMenuItem("我的地址", onClick = onAddressClick)
                     ProfileMenuItem("我的活动") {}
                     ProfileMenuItem("我的建议") {}
-                    ProfileMenuItem("修改密码") {}
+                    ProfileMenuItem("修改密码", onClick = onChangePasswordClick)
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     ProfileMenuItem("退出登录", isDestructive = true) {
                         viewModel.logout()
@@ -79,7 +80,6 @@ fun ProfileScreen(
                     }
                 }
             } else {
-                // 未登录状态
                 Surface(
                     modifier = Modifier.size(80.dp),
                     shape = MaterialTheme.shapes.large,
@@ -101,7 +101,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileMenuItem(title: String, isDestructive: Boolean = false, onClick: () -> Unit) {
+private fun ProfileMenuItem(title: String, isDestructive: Boolean = false, onClick: () -> Unit = {}) {
     TextButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth()

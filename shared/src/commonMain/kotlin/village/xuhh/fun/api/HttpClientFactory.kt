@@ -44,6 +44,7 @@ class HttpClientFactory(private val tokenManager: TokenManager) {
     }
 
     companion object {
-        const val BASE_URL = "http://village.xuhh.fun:7070"
+        const val BASE_URL = "http://village.xuhh.fun"
+        const val API_PREFIX = "api"
     }
 }

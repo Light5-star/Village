@@ -8,19 +8,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.koin.compose.koinInject
+import village.xuhh.`fun`.api.TokenManager
 import village.xuhh.`fun`.navigation.AppTab
 import village.xuhh.`fun`.ui.screens.*
 
 @Composable
 fun App() {
     MaterialTheme {
+        val tokenManager: TokenManager = koinInject()
         var currentTab by remember { mutableStateOf(AppTab.HOME) }
         var showLogin by remember { mutableStateOf(false) }
+        var showDetail by remember { mutableStateOf<DetailRoute?>(null) }
+
+        // 登录状态恢复：TokenManager 从持久化存储读取，isLoggedIn 自动生效
+        // 路由守卫：需要登录的操作
+        val requireLogin: (() -> Unit) -> Unit = { action ->
+            if (tokenManager.isLoggedIn) action()
+            else showLogin = true
+        }
 
         if (showLogin) {
             LoginScreen(
                 onLoginSuccess = { showLogin = false },
                 onBack = { showLogin = false }
+            )
+        } else if (showDetail != null) {
+            DetailScreen(
+                route = showDetail!!,
+                onBack = { showDetail = null },
+                requireLogin = requireLogin
             )
         } else {
             Scaffold(
@@ -47,17 +64,57 @@ fun App() {
             ) { innerPadding ->
                 Box(modifier = Modifier.padding(innerPadding)) {
                     when (currentTab) {
-                        AppTab.HOME -> HomeScreen()
-                        AppTab.ATTRACTIONS -> AttractionsScreen()
-                        AppTab.MALL -> MallScreen()
-                        AppTab.FORUM -> ForumScreen()
+                        AppTab.HOME -> HomeScreen(
+                            onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
+                            onProductClick = { showDetail = DetailRoute.Product(it) },
+                            onNewsClick = { showDetail = DetailRoute.News(it) }
+                        )
+                        AppTab.ATTRACTIONS -> AttractionsScreen(
+                            onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
+                        )
+                        AppTab.MALL -> MallScreen(
+                            onProductClick = { showDetail = DetailRoute.Product(it) }
+                        )
+                        AppTab.FORUM -> ForumScreen(
+                            onPostClick = { showDetail = DetailRoute.ForumPost(it) }
+                        )
                         AppTab.PROFILE -> ProfileScreen(
                             onLoginClick = { showLogin = true },
-                            onLogoutClick = { currentTab = AppTab.HOME }
+                            onLogoutClick = { currentTab = AppTab.HOME },
+                            onOrderClick = { requireLogin { showDetail = DetailRoute.Orders } },
+                            onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
+                            onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } }
                         )
                     }
                 }
             }
         }
+    }
+}
+
+sealed class DetailRoute {
+    data class Attraction(val id: Long) : DetailRoute()
+    data class Product(val id: Long) : DetailRoute()
+    data class News(val id: Long) : DetailRoute()
+    data class ForumPost(val id: Long) : DetailRoute()
+    data object Orders : DetailRoute()
+    data object Addresses : DetailRoute()
+    data object ChangePassword : DetailRoute()
+}
+
+@Composable
+private fun DetailScreen(
+    route: DetailRoute,
+    onBack: () -> Unit,
+    requireLogin: ((() -> Unit) -> Unit)
+) {
+    when (route) {
+        is DetailRoute.Attraction -> AttractionDetailScreen(id = route.id, onBack = onBack)
+        is DetailRoute.Product -> ProductDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
+        is DetailRoute.News -> NewsDetailScreen(id = route.id, onBack = onBack)
+        is DetailRoute.ForumPost -> ForumPostDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
+        is DetailRoute.Orders -> OrdersScreen(onBack = onBack)
+        is DetailRoute.Addresses -> AddressesScreen(onBack = onBack)
+        is DetailRoute.ChangePassword -> ChangePasswordScreen(onBack = onBack)
     }
 }

@@ -27,11 +27,19 @@ class AuthViewModel(
             try {
                 val response = authApi.login(LoginRequest(username, password))
                 if (response.isSuccess && response.data != null) {
-                    tokenManager.token = response.data.token
-                    tokenManager.userId = response.data.user.id
-                    tokenManager.username = response.data.user.username
-                    tokenManager.userRole = response.data.user.role
-                    _uiState.value = AuthUiState.Success(response.data.user)
+                    val data = response.data
+                    tokenManager.token = data.token
+                    tokenManager.userId = data.id
+                    tokenManager.username = data.username
+                    tokenManager.userRole = data.role
+                    _uiState.value = AuthUiState.Success(User(
+                        id = data.id,
+                        username = data.username,
+                        role = data.role,
+                        avatar = data.avatar,
+                        email = data.email,
+                        realName = data.realName
+                    ))
                 } else {
                     _uiState.value = AuthUiState.Error(response.message ?: "登录失败")
                 }

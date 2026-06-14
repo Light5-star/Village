@@ -1,34 +1,45 @@
 package village.xuhh.`fun`.api
 
-class TokenManager {
+class TokenManager(private val storage: TokenStorage) {
 
-    private var _token: String? = null
-    private var _userId: Long? = null
-    private var _username: String? = null
-    private var _userRole: String? = null
+    companion object {
+        private const val KEY_TOKEN = "auth_token"
+        private const val KEY_USER_ID = "user_id"
+        private const val KEY_USERNAME = "username"
+        private const val KEY_USER_ROLE = "user_role"
+    }
 
     var token: String?
-        get() = _token
-        set(value) { _token = value }
+        get() = storage.getString(KEY_TOKEN)
+        set(value) {
+            if (value != null) storage.putString(KEY_TOKEN, value)
+            else storage.remove(KEY_TOKEN)
+        }
 
     var userId: Long?
-        get() = _userId
-        set(value) { _userId = value }
+        get() = storage.getLong(KEY_USER_ID)
+        set(value) {
+            if (value != null) storage.putLong(KEY_USER_ID, value)
+            else storage.remove(KEY_USER_ID)
+        }
 
     var username: String?
-        get() = _username
-        set(value) { _username = value }
+        get() = storage.getString(KEY_USERNAME)
+        set(value) {
+            if (value != null) storage.putString(KEY_USERNAME, value)
+            else storage.remove(KEY_USERNAME)
+        }
 
     var userRole: String?
-        get() = _userRole
-        set(value) { _userRole = value }
+        get() = storage.getString(KEY_USER_ROLE)
+        set(value) {
+            if (value != null) storage.putString(KEY_USER_ROLE, value)
+            else storage.remove(KEY_USER_ROLE)
+        }
 
     val isLoggedIn: Boolean get() = token != null
 
     fun clear() {
-        _token = null
-        _userId = null
-        _username = null
-        _userRole = null
+        storage.clear()
     }
 }

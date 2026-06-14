@@ -32,8 +32,13 @@ data class RegisterRequest(
 
 @Serializable
 data class LoginResponse(
-    val token: String,
-    val user: User
+    val id: Long? = null,
+    val username: String? = null,
+    val token: String? = null,
+    val role: String? = null,
+    val avatar: String? = null,
+    val email: String? = null,
+    val realName: String? = null
 )
 
 @Serializable
