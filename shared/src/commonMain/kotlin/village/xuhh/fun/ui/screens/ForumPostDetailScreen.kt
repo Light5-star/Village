@@ -1,5 +1,6 @@
 package village.xuhh.`fun`.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,16 +8,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.ForumApi
+import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.ForumComment
 import village.xuhh.`fun`.model.ForumCommentCreateRequest
 import village.xuhh.`fun`.model.ForumPost
 import village.xuhh.`fun`.ui.theme.*
-import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun ForumPostDetailScreen(
@@ -61,32 +64,57 @@ fun ForumPostDetailScreen(
         } else if (post != null) {
             LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 item {
+                    // 标题
                     Text(post!!.title ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                     Spacer(Modifier.height(8.dp))
+                    // 作者信息行
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(post!!.username ?: "", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
                         Spacer(Modifier.width(12.dp))
                         Text(post!!.categoryDesc ?: post!!.category ?: "", style = MaterialTheme.typography.labelSmall, color = AppColors.accent)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row {
-                        TextButton(onClick = {
-                            requireLogin {
-                                scope.launch {
-                                    try { api.likePost(id); loadData() } catch (_: Exception) {}
+                    // 赞/评论/浏览 — 使用 👍 emoji，同行排列
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "👍 ${post!!.likeCount ?: 0}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.textSecondary,
+                            modifier = Modifier.clickable {
+                                requireLogin {
+                                    scope.launch {
+                                        try { api.likePost(id); loadData() } catch (_: Exception) {}
+                                    }
                                 }
                             }
-                        }) {
-                            val likeIcon = if (post!!.isLiked == true) "已赞" else "赞"
-                            Text("$likeIcon ${post!!.likeCount ?: 0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textPrimary)
-                        }
-                        Text("${post!!.commentCount ?: 0} 评论", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
-                        Text("${post!!.viewCount ?: 0} 浏览", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Text("${post!!.commentCount ?: 0} 评论", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
+                        Spacer(Modifier.width(16.dp))
+                        Text("${post!!.viewCount ?: 0} 浏览", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
                     }
                     Spacer(Modifier.height(12.dp))
                     GlassDivider()
                     Spacer(Modifier.height(12.dp))
-                    Text(formatHtmlContent(post!!.content ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                    // 正文
+                    HtmlContent(post!!.content ?: "")
+                    // 帖子图片
+                    post!!.images?.let { imagesStr ->
+                        if (imagesStr.isNotBlank()) {
+                            Spacer(Modifier.height(12.dp))
+                            val imageUrls = imagesStr.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                            imageUrls.forEach { imgUrl ->
+                                AsyncImage(
+                                    model = HttpClientFactory.BASE_URL + imgUrl,
+                                    contentDescription = "帖子图片",
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                        .clip(GlassShape.cardSmall),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+                        }
+                    }
+                    // 管理员回复
                     if (post!!.adminReply != null) {
                         Spacer(Modifier.height(16.dp))
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -180,17 +208,68 @@ private fun CommentItem(comment: ForumComment, onLike: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(comment.username ?: comment.realName ?: "匿名", style = MaterialTheme.typography.titleSmall, color = AppColors.textPrimary)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onLike, contentPadding = PaddingValues(0.dp)) {
-                val likeIcon = if (comment.isLiked == true) "已赞" else "赞"
-                Text("$likeIcon ${comment.likeCount ?: 0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textPrimary)
+            Text(
+                "👍 ${comment.likeCount ?: 0}",
+                style = MaterialTheme.typography.bodySmall,
+                color = AppColors.textSecondary,
+                modifier = Modifier.clickable { onLike() }
+            )
+        }
+        HtmlContent(comment.content ?: "")
+        // 评论图片
+        comment.images?.let { imagesStr ->
+            if (imagesStr.isNotBlank()) {
+                val imageUrls = imagesStr.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                imageUrls.forEach { imgUrl ->
+                    AsyncImage(
+                        model = HttpClientFactory.BASE_URL + imgUrl,
+                        contentDescription = "评论图片",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            .clip(GlassShape.cardSmall),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
         }
-        Text(comment.content ?: "", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary, modifier = Modifier.padding(top = 2.dp))
         Text(comment.createdAt ?: "", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
+        // 子回复 — 去掉圆角遮挡：用无圆角背景替代 GlassCard
         comment.replies?.forEach { reply ->
-            GlassCard(modifier = Modifier.padding(start = 24.dp, top = 4.dp), alpha = 0.1f) {
-                Text(reply.username ?: "匿名", style = MaterialTheme.typography.labelMedium, color = AppColors.textPrimary)
-                Text(reply.content ?: "", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
+            Surface(
+                modifier = Modifier.padding(start = 24.dp, top = 4.dp),
+                shape = GlassShape.cardSmall,
+                color = AppColors.glassBg.copy(alpha = 0.08f),
+                border = null
+            ) {
+                Column(modifier = Modifier.padding(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(reply.username ?: "匿名", style = MaterialTheme.typography.labelMedium, color = AppColors.textPrimary)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "👍 ${reply.likeCount ?: 0}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.textSecondary,
+                            modifier = Modifier.clickable {
+                                // 点赞子回复暂不实现（需要 parentId）
+                            }
+                        )
+                    }
+                    HtmlContent(reply.content ?: "")
+                    reply.images?.let { imagesStr ->
+                        if (imagesStr.isNotBlank()) {
+                            val imageUrls = imagesStr.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                            imageUrls.forEach { imgUrl ->
+                                AsyncImage(
+                                    model = HttpClientFactory.BASE_URL + imgUrl,
+                                    contentDescription = "回复图片",
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                        .clip(GlassShape.cardSmall),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+                        }
+                    }
+                    Text(reply.createdAt ?: "", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(top = 2.dp))
+                }
             }
         }
     }

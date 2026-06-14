@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -165,16 +166,17 @@ fun GlassButton(
     isPrimary: Boolean = true
 ) {
     val accent = AppColors.accent
+    val textColor = if (isPrimary) Color.White else accent
     Surface(
         onClick = onClick,
         modifier = modifier.clip(GlassShape.button),
         shape = GlassShape.button,
         color = if (isPrimary) accent.copy(alpha = 0.7f) else AppColors.glassBg.copy(alpha = 0.15f),
-        border = BorderStroke(1.dp, if (isPrimary) accent.copy(alpha = 0.5f) else AppColors.glassBorder.copy(alpha = 0.3f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
         enabled = enabled
     ) {
         Box(modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(text, color = textColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

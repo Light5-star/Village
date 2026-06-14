@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -35,6 +34,14 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
         "rice" to "水稻",
         "strawberry" to "草莓",
         "tomato" to "番茄"
+    )
+
+    // 默认展示图（根据作物类型）
+    val defaultImages = mapOf(
+        "corn" to "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400&h=300&fit=crop",
+        "rice" to "https://images.unsplash.com/photo-1536054953991-5765e1e09750?w=400&h=300&fit=crop",
+        "strawberry" to "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=300&fit=crop",
+        "tomato" to "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=400&h=300&fit=crop"
     )
 
     // 图片选择器
@@ -90,12 +97,13 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                 enabled = !isUploading && !isDetecting
             )
 
-            // 已选图片预览
-            imageUrl?.let { url ->
+            // 已选图片预览（有上传图片时显示上传的，否则显示默认图）
+            val displayImageUrl = imageUrl ?: defaultImages[selectedKind]
+            displayImageUrl?.let { url ->
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                         AsyncImage(
-                            model = HttpClientFactory.BASE_URL + url,
+                            model = if (imageUrl != null) HttpClientFactory.BASE_URL + url else url,
                             contentDescription = "检测图片",
                             modifier = Modifier.fillMaxWidth().height(200.dp),
                             contentScale = ContentScale.Fit
@@ -103,10 +111,22 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                         if (isUploading) {
                             CircularProgressIndicator(modifier = Modifier.size(32.dp), color = AppColors.accent)
                         }
+                        // 标识图片来源
+                        if (imageUrl == null) {
+                            Surface(
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                                shape = GlassShape.icon,
+                                color = AppColors.glassBg.copy(alpha = 0.7f)
+                            ) {
+                                Text("示例图片", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = AppColors.textSecondary)
+                            }
+                        }
                     }
                 }
+            }
 
-                // 检测按钮
+            // 检测按钮（仅在已上传图片后可用）
+            if (imageUrl != null) {
                 GlassButton(
                     text = if (isDetecting) "检测中..." else "开始检测",
                     onClick = {
@@ -115,7 +135,7 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                             error = null
                             result = null
                             try {
-                                val response = api.detectImage(url, selectedKind, confidence)
+                                val response = api.detectImage(imageUrl!!, selectedKind, confidence)
                                 if (response.isSuccess && response.data != null) {
                                     result = response.data
                                 } else {

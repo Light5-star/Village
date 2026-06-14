@@ -15,7 +15,6 @@ import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.api.NewsApi
 import village.xuhh.`fun`.model.News
 import village.xuhh.`fun`.ui.theme.*
-import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
@@ -66,7 +65,7 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
                         Spacer(Modifier.height(16.dp))
                         GlassDivider()
                         Spacer(Modifier.height(16.dp))
-                        Text(formatHtmlContent(news!!.content ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                        HtmlContent(news!!.content ?: "")
                     }
                 }
             }

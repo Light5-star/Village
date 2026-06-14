@@ -20,7 +20,6 @@ import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.Activity
 import village.xuhh.`fun`.model.ActivityRegistration
 import village.xuhh.`fun`.ui.theme.*
-import village.xuhh.`fun`.ui.util.formatHtmlContent
 
 @Composable
 fun ActivityDetailScreen(
@@ -83,7 +82,7 @@ fun ActivityDetailScreen(
                     Spacer(Modifier.height(16.dp))
                     GlassDivider()
                     Spacer(Modifier.height(16.dp))
-                    Text(formatHtmlContent(activity!!.description ?: ""), style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                    HtmlContent(activity!!.description ?: "")
                 }
             }
 
@@ -95,7 +94,7 @@ fun ActivityDetailScreen(
                         GlassButton(
                             text = if (hasRegistered) "已报名" else "立即报名",
                             onClick = { requireLogin { showRegDialog = true } },
-                            enabled = it.status == 2 && !hasRegistered
+                            enabled = !hasRegistered
                         )
                     }
                 }

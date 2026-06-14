@@ -1,8 +1,8 @@
 package village.xuhh.`fun`.navigation
 
-enum class AppTab(val label: String, val icon: String) {
-    HOME("首页", "⌂"),
-    MALL("商城", "⬡"),
-    FORUM("论坛", "✦"),
-    PROFILE("我的", "◉")
+enum class AppTab(val label: String) {
+    HOME("首页"),
+    MALL("商城"),
+    FORUM("论坛"),
+    PROFILE("我的")
 }

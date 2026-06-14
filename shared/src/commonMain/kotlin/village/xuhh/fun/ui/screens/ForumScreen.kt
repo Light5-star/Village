@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -23,7 +24,8 @@ import village.xuhh.`fun`.ui.theme.*
 @Composable
 fun ForumScreen(
     onPostClick: (Long) -> Unit = {},
-    onCreatePost: () -> Unit = {}
+    onCreatePost: () -> Unit = {},
+    listState: LazyListState = rememberLazyListState()
 ) {
     val api: ForumApi = koinInject()
     val scope = rememberCoroutineScope()
@@ -63,7 +65,6 @@ fun ForumScreen(
     LaunchedEffect(Unit) { loadPage(1, reset = true) }
     LaunchedEffect(searchQuery) { loadPage(1, reset = true) }
 
-    val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(

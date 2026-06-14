@@ -3,6 +3,8 @@ package village.xuhh.`fun`
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +56,9 @@ fun rememberNavigationState(): NavigationState {
 
 @Composable
 fun App(navState: NavigationState = rememberNavigationState()) {
-    var isLightTheme by remember { mutableStateOf(false) }
+    // 检测系统暗黑模式
+    val systemDarkTheme = isSystemInDarkTheme()
+    var isLightTheme by remember { mutableStateOf(!systemDarkTheme) }
 
     GlassTheme(isLight = isLightTheme) {
         val tokenManager: TokenManager = koinInject()
@@ -64,6 +68,9 @@ fun App(navState: NavigationState = rememberNavigationState()) {
 
         // 保持 HomeScreen 的滚动位置
         val homeListState = rememberLazyListState()
+        // 保持各 Tab Feed 流的滚动位置
+        val mallListState = rememberLazyListState()
+        val forumListState = rememberLazyListState()
 
         // 同步状态到 navState
         LaunchedEffect(currentTab, showLogin, showDetail) {
@@ -102,41 +109,39 @@ fun App(navState: NavigationState = rememberNavigationState()) {
                 Scaffold(
                     containerColor = Color.Transparent,
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = AppColors.glassBg.copy(alpha = 0.15f),
-                            contentColor = AppColors.textPrimary,
-                            tonalElevation = 0.dp,
+                        Surface(
+                            color = AppColors.glassBg.copy(alpha = 0.15f),
+                            border = BorderStroke(0.5.dp, AppColors.glassBorder.copy(alpha = 0.2f)),
                             modifier = Modifier.clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                         ) {
-                            AppTab.entries.forEach { tab ->
-                                val selected = currentTab == tab
-                                NavigationBarItem(
-                                    icon = {
-                                        Text(
-                                            tab.icon,
-                                            fontSize = 20.sp,
-                                            color = if (selected) AppColors.accent else AppColors.textHint
-                                        )
-                                    },
-                                    label = {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AppTab.entries.forEach { tab ->
+                                    val selected = currentTab == tab
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .clickable(indication = null, interactionSource = null) { currentTab = tab },
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Text(
                                             tab.label,
-                                            fontSize = 11.sp,
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                            fontSize = 15.sp,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                             color = if (selected) AppColors.accent else AppColors.textHint
                                         )
-                                    },
-                                    selected = selected,
-                                    onClick = { currentTab = tab },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = Color.Transparent
-                                    )
-                                )
+                                    }
+                                }
                             }
                         }
                     }
                 ) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
+                    // 只应用底部导航栏的内边距，顶部由 GlassTopBar 自行处理 statusBarsPadding
+                    Box(modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())) {
                         when (currentTab) {
                             AppTab.HOME -> HomeScreen(
                                 onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
@@ -146,11 +151,13 @@ fun App(navState: NavigationState = rememberNavigationState()) {
                                 onDiseaseClick = { showDetail = DetailRoute.Disease }
                             )
                             AppTab.MALL -> MallScreen(
-                                onProductClick = { showDetail = DetailRoute.Product(it) }
+                                onProductClick = { showDetail = DetailRoute.Product(it) },
+                                listState = mallListState
                             )
                             AppTab.FORUM -> ForumScreen(
                                 onPostClick = { showDetail = DetailRoute.ForumPost(it) },
-                                onCreatePost = { requireLogin { showDetail = DetailRoute.CreatePost } }
+                                onCreatePost = { requireLogin { showDetail = DetailRoute.CreatePost } },
+                                listState = forumListState
                             )
                             AppTab.PROFILE -> ProfileScreen(
                                 onLoginClick = { showLogin = true },
