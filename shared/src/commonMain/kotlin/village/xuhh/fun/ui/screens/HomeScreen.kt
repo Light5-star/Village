@@ -29,62 +29,89 @@ fun HomeScreen(
     val homeData by viewModel.homeData.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.loadHomeData()
-    }
+    LaunchedEffect(Unit) { viewModel.loadHomeData() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("新桃源智界") },
+                actions = {
+                    TextButton(onClick = { viewModel.loadHomeData() }) { Text("刷新") }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         }
     ) { padding ->
-        if (isLoading) {
+        if (isLoading && homeData == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize().padding(padding)
             ) {
-                // 景点推荐
-                homeData?.attractions?.takeIf { it.isNotEmpty() }?.let { attractions ->
-                    item {
-                        SectionTitle("热门景点")
-                    }
-                    items(attractions.take(4)) { attraction ->
+                // 推荐景点
+                homeData?.recommendAttractions?.takeIf { it.isNotEmpty() }?.let { attractions ->
+                    item { SectionTitle("推荐景点") }
+                    items(attractions) { attraction ->
                         AttractionCard(attraction, onClick = { onAttractionClick(attraction.id ?: 0) })
                     }
                 }
 
-                // 特产推荐
-                homeData?.products?.takeIf { it.isNotEmpty() }?.let { products ->
-                    item {
-                        SectionTitle("特色特产")
+                // 热门景点
+                homeData?.hotAttractions?.takeIf { it.isNotEmpty() }?.let { attractions ->
+                    item { SectionTitle("热门景点") }
+                    items(attractions) { attraction ->
+                        AttractionCard(attraction, onClick = { onAttractionClick(attraction.id ?: 0) })
                     }
-                    items(products.take(4)) { product ->
+                }
+
+                // 推荐商品
+                homeData?.featuredProducts?.takeIf { it.isNotEmpty() }?.let { products ->
+                    item { SectionTitle("特色特产") }
+                    items(products) { product ->
                         ProductCard(product, onClick = { onProductClick(product.id ?: 0) })
                     }
                 }
 
-                // 最新资讯
-                homeData?.news?.takeIf { it.isNotEmpty() }?.let { news ->
-                    item {
-                        SectionTitle("最新资讯")
+                // 热销商品
+                homeData?.hotProducts?.takeIf { it.isNotEmpty() }?.let { products ->
+                    item { SectionTitle("热销商品") }
+                    items(products) { product ->
+                        ProductCard(product, onClick = { onProductClick(product.id ?: 0) })
                     }
-                    items(news.take(4)) { newsItem ->
+                }
+
+                // 置顶资讯
+                homeData?.topNews?.takeIf { it.isNotEmpty() }?.let { news ->
+                    item { SectionTitle("置顶资讯") }
+                    items(news) { newsItem ->
                         NewsCard(newsItem, onClick = { onNewsClick(newsItem.id ?: 0) })
                     }
                 }
 
-                // 无数据占位
-                if (homeData == null) {
+                // 推荐资讯
+                homeData?.featuredNews?.takeIf { it.isNotEmpty() }?.let { news ->
+                    item { SectionTitle("推荐资讯") }
+                    items(news) { newsItem ->
+                        NewsCard(newsItem, onClick = { onNewsClick(newsItem.id ?: 0) })
+                    }
+                }
+
+                val hasData = homeData?.let {
+                    it.recommendAttractions.orEmpty().isNotEmpty() ||
+                    it.hotAttractions.orEmpty().isNotEmpty() ||
+                    it.featuredProducts.orEmpty().isNotEmpty() ||
+                    it.hotProducts.orEmpty().isNotEmpty() ||
+                    it.topNews.orEmpty().isNotEmpty() ||
+                    it.featuredNews.orEmpty().isNotEmpty()
+                } ?: false
+
+                if (!hasData) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
                             Text("暂无数据", style = MaterialTheme.typography.bodyLarge)
@@ -98,11 +125,7 @@ fun HomeScreen(
 
 @Composable
 private fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.padding(bottom = 4.dp)
-    )
+    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp))
 }
 
 @Composable

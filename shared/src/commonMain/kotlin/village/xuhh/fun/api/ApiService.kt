@@ -40,10 +40,15 @@ class HomeApi(private val client: HttpClient) {
 
 class AttractionApi(private val client: HttpClient) {
 
-    suspend fun getAttractions(current: Long = 1, size: Long = 10): ApiResponse<PageResponse<Attraction>> =
+    suspend fun getAttractions(
+        current: Long = 1,
+        size: Long = 10,
+        keyword: String? = null
+    ): ApiResponse<PageResponse<Attraction>> =
         client.get("${API}attractions/page") {
-            url.parameters.append("current", current.toString())
-            url.parameters.append("size", size.toString())
+            url.parameters.append("pageNum", current.toString())
+            url.parameters.append("pageSize", size.toString())
+            keyword?.let { url.parameters.append("keyword", it) }
         }.body()
 
     suspend fun getAttraction(id: Long): ApiResponse<Attraction> =
@@ -58,10 +63,15 @@ class AttractionApi(private val client: HttpClient) {
 
 class ProductApi(private val client: HttpClient) {
 
-    suspend fun getProducts(current: Long = 1, size: Long = 10): ApiResponse<PageResponse<Product>> =
+    suspend fun getProducts(
+        current: Long = 1,
+        size: Long = 10,
+        keyword: String? = null
+    ): ApiResponse<PageResponse<Product>> =
         client.get("${API}products/page") {
-            url.parameters.append("current", current.toString())
-            url.parameters.append("size", size.toString())
+            url.parameters.append("pageNum", current.toString())
+            url.parameters.append("pageSize", size.toString())
+            keyword?.let { url.parameters.append("keyword", it) }
         }.body()
 
     suspend fun getProduct(id: Long): ApiResponse<Product> =
@@ -76,10 +86,15 @@ class ProductApi(private val client: HttpClient) {
 
 class NewsApi(private val client: HttpClient) {
 
-    suspend fun getNewsList(current: Long = 1, size: Long = 10): ApiResponse<PageResponse<News>> =
+    suspend fun getNewsList(
+        current: Long = 1,
+        size: Long = 10,
+        keyword: String? = null
+    ): ApiResponse<PageResponse<News>> =
         client.get("${API}news/page") {
-            url.parameters.append("current", current.toString())
-            url.parameters.append("size", size.toString())
+            url.parameters.append("pageNum", current.toString())
+            url.parameters.append("pageSize", size.toString())
+            keyword?.let { url.parameters.append("keyword", it) }
         }.body()
 
     suspend fun getNews(id: Long): ApiResponse<News> =
@@ -94,10 +109,15 @@ class NewsApi(private val client: HttpClient) {
 
 class ForumApi(private val client: HttpClient) {
 
-    suspend fun getPosts(current: Long = 1, size: Long = 10): ApiResponse<PageResponse<ForumPost>> =
+    suspend fun getPosts(
+        current: Long = 1,
+        size: Long = 10,
+        keyword: String? = null
+    ): ApiResponse<PageResponse<ForumPost>> =
         client.get("${API}forum/posts/page") {
             url.parameters.append("current", current.toString())
             url.parameters.append("size", size.toString())
+            keyword?.let { url.parameters.append("keyword", it) }
         }.body()
 
     suspend fun getPost(id: Long): ApiResponse<ForumPost> =
@@ -118,14 +138,35 @@ class ActivityApi(private val client: HttpClient) {
 
 @Serializable
 data class HomeData(
-    val attractions: List<Attraction>? = null,
-    val products: List<Product>? = null,
-    val news: List<News>? = null
+    val recommendAttractions: List<Attraction>? = null,
+    val hotAttractions: List<Attraction>? = null,
+    val attractionCategories: List<Category>? = null,
+    val featuredProducts: List<Product>? = null,
+    val hotProducts: List<Product>? = null,
+    val productCategories: List<Category>? = null,
+    val topNews: List<News>? = null,
+    val featuredNews: List<News>? = null,
+    val latestNews: List<News>? = null,
+    val latestPolicies: List<News>? = null,
+    val latestActivities: List<News>? = null
+)
+
+@Serializable
+data class Category(
+    val id: Long? = null,
+    val name: String? = null,
+    val icon: String? = null,
+    val sort: Int? = null
 )
 
 @Serializable
 data class OverviewData(
+    val title: String? = null,
+    val subtitle: String? = null,
     val description: String? = null,
-    val imageUrl: String? = null,
-    val statistics: Map<String, Int>? = null
+    val honors: List<String>? = null,
+    val features: List<String>? = null,
+    val attractionCount: Int? = null,
+    val productCount: Int? = null,
+    val newsCount: Int? = null
 )
