@@ -4,11 +4,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class PageResponse<T>(
-    val records: List<T>,
-    val total: Long,
-    val size: Long,
-    val current: Long,
-    val pages: Long
+    val records: List<T> = emptyList(),
+    val total: Long? = null,
+    val size: Long? = null,
+    val current: Long? = null,
+    val pages: Long? = null
 )
 
 @Serializable

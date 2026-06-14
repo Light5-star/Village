@@ -25,6 +25,8 @@ val appModule: Module = module {
     single { NewsApi(get()) }
     single { ForumApi(get()) }
     single { ActivityApi(get()) }
+    single { ActivityRegistrationApi(get()) }
+    single { ChatApi(get()) }
     single { CartApi(get()) }
     single { OrderApi(get()) }
     single { AddressApi(get()) }

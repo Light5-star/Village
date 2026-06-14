@@ -18,7 +18,8 @@ import village.xuhh.`fun`.model.ForumPost
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForumScreen(
-    onPostClick: (Long) -> Unit = {}
+    onPostClick: (Long) -> Unit = {},
+    onCreatePost: () -> Unit = {}
 ) {
     val api: ForumApi = koinInject()
     val scope = rememberCoroutineScope()
@@ -81,6 +82,7 @@ fun ForumScreen(
                         TextButton(onClick = { searchQuery = keyword; showSearch = false }) { Text("搜索") }
                         TextButton(onClick = { keyword = ""; if (searchQuery.isNotBlank()) searchQuery = ""; showSearch = false }) { Text("取消") }
                     } else {
+                        TextButton(onClick = onCreatePost) { Text("发帖") }
                         TextButton(onClick = { showSearch = true }) { Text("搜索") }
                         TextButton(onClick = { loadPage(1, reset = true) }) { Text("刷新") }
                     }

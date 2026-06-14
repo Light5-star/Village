@@ -126,6 +126,27 @@ class ForumApi(private val client: HttpClient) {
 
     suspend fun getPost(id: Long): ApiResponse<ForumPost> =
         client.get("${API}forum/posts/$id").body()
+
+    suspend fun createPost(request: ForumPostCreateRequest): ApiResponse<Long> =
+        client.post("${API}forum/posts") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun likePost(id: Long): ApiResponse<Boolean> =
+        client.post("${API}forum/posts/$id/like").body()
+
+    suspend fun getComments(postId: Long): ApiResponse<List<ForumComment>> =
+        client.get("${API}forum/comments/post/$postId").body()
+
+    suspend fun addComment(request: ForumCommentCreateRequest): ApiResponse<Long> =
+        client.post("${API}forum/comments") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun likeComment(id: Long): ApiResponse<Boolean> =
+        client.post("${API}forum/comments/$id/like").body()
 }
 
 class ActivityApi(private val client: HttpClient) {
@@ -138,6 +159,42 @@ class ActivityApi(private val client: HttpClient) {
 
     suspend fun getActivity(id: Long): ApiResponse<Activity> =
         client.get("${API}activities/$id").body()
+}
+
+class ActivityRegistrationApi(private val client: HttpClient) {
+
+    suspend fun register(registration: ActivityRegistration): ApiResponse<ActivityRegistration> =
+        client.post("${API}activity-registrations") {
+            contentType(ContentType.Application.Json)
+            setBody(registration)
+        }.body()
+
+    suspend fun checkRegistration(activityId: Long): ApiResponse<Map<String, kotlinx.serialization.json.JsonElement>> =
+        client.get("${API}activity-registrations/check/$activityId").body()
+
+    suspend fun cancelRegistration(id: Long): ApiResponse<Unit> =
+        client.post("${API}activity-registrations/$id/cancel").body()
+
+    suspend fun getMyRegistrations(current: Int = 1, size: Int = 10): ApiResponse<PageResponse<ActivityRegistration>> =
+        client.get("${API}activity-registrations/my-registrations") {
+            url.parameters.append("current", current.toString())
+            url.parameters.append("size", size.toString())
+        }.body()
+}
+
+class ChatApi(private val client: HttpClient) {
+
+    suspend fun chat(request: ChatRequest): ApiResponse<ChatResponse> =
+        client.post("${API}chatbot/chat") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun getHistory(): ApiResponse<List<ChatMessage>> =
+        client.get("${API}chatbot/history").body()
+
+    suspend fun clearHistory(): ApiResponse<Unit> =
+        client.delete("${API}chatbot/history").body()
 }
 
 class CartApi(private val client: HttpClient) {

@@ -37,7 +37,8 @@ fun App() {
             DetailScreen(
                 route = showDetail!!,
                 onBack = { showDetail = null },
-                requireLogin = requireLogin
+                requireLogin = requireLogin,
+                onNavigate = { showDetail = it }
             )
         } else {
             Scaffold(
@@ -67,7 +68,8 @@ fun App() {
                         AppTab.HOME -> HomeScreen(
                             onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
                             onProductClick = { showDetail = DetailRoute.Product(it) },
-                            onNewsClick = { showDetail = DetailRoute.News(it) }
+                            onNewsClick = { showDetail = DetailRoute.News(it) },
+                            onActivityClick = { showDetail = DetailRoute.ActivityList }
                         )
                         AppTab.ATTRACTIONS -> AttractionsScreen(
                             onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
@@ -76,7 +78,8 @@ fun App() {
                             onProductClick = { showDetail = DetailRoute.Product(it) }
                         )
                         AppTab.FORUM -> ForumScreen(
-                            onPostClick = { showDetail = DetailRoute.ForumPost(it) }
+                            onPostClick = { showDetail = DetailRoute.ForumPost(it) },
+                            onCreatePost = { requireLogin { showDetail = DetailRoute.CreatePost } }
                         )
                         AppTab.PROFILE -> ProfileScreen(
                             onLoginClick = { showLogin = true },
@@ -84,7 +87,8 @@ fun App() {
                             onOrderClick = { requireLogin { showDetail = DetailRoute.Orders } },
                             onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
                             onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } },
-                            onCartClick = { requireLogin { showDetail = DetailRoute.Cart } }
+                            onCartClick = { requireLogin { showDetail = DetailRoute.Cart } },
+                            onChatClick = { showDetail = DetailRoute.Chat }
                         )
                     }
                 }
@@ -98,26 +102,38 @@ sealed class DetailRoute {
     data class Product(val id: Long) : DetailRoute()
     data class News(val id: Long) : DetailRoute()
     data class ForumPost(val id: Long) : DetailRoute()
+    data class Activity(val id: Long) : DetailRoute()
     data object Cart : DetailRoute()
     data object Orders : DetailRoute()
     data object Addresses : DetailRoute()
     data object ChangePassword : DetailRoute()
+    data object CreatePost : DetailRoute()
+    data object Chat : DetailRoute()
+    data object ActivityList : DetailRoute()
 }
 
 @Composable
 private fun DetailScreen(
     route: DetailRoute,
     onBack: () -> Unit,
-    requireLogin: ((() -> Unit) -> Unit)
+    requireLogin: ((() -> Unit) -> Unit),
+    onNavigate: (DetailRoute) -> Unit
 ) {
     when (route) {
         is DetailRoute.Attraction -> AttractionDetailScreen(id = route.id, onBack = onBack)
         is DetailRoute.Product -> ProductDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
         is DetailRoute.News -> NewsDetailScreen(id = route.id, onBack = onBack)
         is DetailRoute.ForumPost -> ForumPostDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
+        is DetailRoute.Activity -> ActivityDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
         is DetailRoute.Cart -> CartScreen(onBack = onBack)
         is DetailRoute.Orders -> OrdersScreen(onBack = onBack)
         is DetailRoute.Addresses -> AddressScreen(onBack = onBack)
         is DetailRoute.ChangePassword -> ChangePasswordScreen(onBack = onBack)
+        is DetailRoute.CreatePost -> CreatePostScreen(onBack = onBack, onPostCreated = onBack)
+        is DetailRoute.Chat -> ChatScreen(onBack = onBack)
+        is DetailRoute.ActivityList -> ActivityListScreen(
+            onActivityClick = { onNavigate(DetailRoute.Activity(it)) },
+            onBack = onBack
+        )
     }
 }

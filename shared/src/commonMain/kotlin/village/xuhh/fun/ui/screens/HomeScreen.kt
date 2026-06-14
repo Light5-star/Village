@@ -23,7 +23,8 @@ import village.xuhh.`fun`.viewmodel.HomeViewModel
 fun HomeScreen(
     onAttractionClick: (Long) -> Unit = {},
     onProductClick: (Long) -> Unit = {},
-    onNewsClick: (Long) -> Unit = {}
+    onNewsClick: (Long) -> Unit = {},
+    onActivityClick: () -> Unit = {}
 ) {
     val viewModel: HomeViewModel = koinInject()
     val homeData by viewModel.homeData.collectAsState()
@@ -54,6 +55,16 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.fillMaxSize().padding(padding)
             ) {
+                // 快捷入口
+                item {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        QuickEntry("景点", onClick = { /* 已在景点Tab */ })
+                        QuickEntry("活动", onClick = onActivityClick)
+                        QuickEntry("商城", onClick = { /* 已在商城Tab */ })
+                        QuickEntry("客服", onClick = { /* 从个人中心进入 */ })
+                    }
+                }
+
                 // 推荐景点
                 homeData?.recommendAttractions?.takeIf { it.isNotEmpty() }?.let { attractions ->
                     item { SectionTitle("推荐景点") }
@@ -126,6 +137,13 @@ fun HomeScreen(
 @Composable
 private fun SectionTitle(title: String) {
     Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp))
+}
+
+@Composable
+private fun QuickEntry(label: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable

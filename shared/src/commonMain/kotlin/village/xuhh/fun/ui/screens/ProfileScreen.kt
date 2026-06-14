@@ -21,7 +21,8 @@ fun ProfileScreen(
     onOrderClick: () -> Unit = {},
     onAddressClick: () -> Unit = {},
     onChangePasswordClick: () -> Unit = {},
-    onCartClick: () -> Unit = {}
+    onCartClick: () -> Unit = {},
+    onChatClick: () -> Unit = {}
 ) {
     val viewModel: AuthViewModel = koinInject()
     val tokenManager: TokenManager = koinInject()
@@ -72,6 +73,7 @@ fun ProfileScreen(
                     ProfileMenuItem("我的订单", onClick = onOrderClick)
                     ProfileMenuItem("购物车", onClick = onCartClick)
                     ProfileMenuItem("我的地址", onClick = onAddressClick)
+                    ProfileMenuItem("智能客服", onClick = onChatClick)
                     ProfileMenuItem("我的活动") {}
                     ProfileMenuItem("我的建议") {}
                     ProfileMenuItem("修改密码", onClick = onChangePasswordClick)
