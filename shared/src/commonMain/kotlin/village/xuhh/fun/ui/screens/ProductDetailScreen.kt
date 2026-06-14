@@ -7,8 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
@@ -16,8 +16,8 @@ import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.api.ProductApi
 import village.xuhh.`fun`.model.Product
 import village.xuhh.`fun`.viewmodel.CartViewModel
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
     id: Long,
@@ -43,43 +43,22 @@ fun ProductDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(product?.name ?: "商品详情", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    TextButton(onClick = onBack) { Text("返回") }
-                }
-            )
-        },
-        bottomBar = {
-            product?.let {
-                BottomAppBar {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("¥${it.price ?: 0}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                        Button(onClick = {
-                            requireLogin {
-                                cartViewModel.addToCart(it.id ?: 0) {
-                                    cartMsg = "已加入购物车"
-                                }
-                            }
-                        }) {
-                            Text("加入购物车")
-                        }
-                    }
-                }
-            }
-        }
-    ) { padding ->
-        // 加入购物车提示
-        LaunchedEffect(cartMsg) {
-            if (cartMsg != null) cartMsg = null
-        }
+    // 加入购物车提示
+    LaunchedEffect(cartMsg) {
+        if (cartMsg != null) cartMsg = null
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(
+            title = product?.name ?: "商品详情",
+            onBack = onBack
+        )
+
         when {
-            isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
+            isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
+            error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(error!!, color = AppColors.accentWarm) }
             product != null -> {
-                Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     product!!.coverImage?.let { url ->
                         AsyncImage(
                             model = HttpClientFactory.BASE_URL + url,
@@ -88,17 +67,41 @@ fun ProductDetailScreen(
                             contentScale = ContentScale.Crop
                         )
                     }
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(product!!.name ?: "", style = MaterialTheme.typography.headlineSmall)
+                    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(product!!.name ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                         Spacer(Modifier.height(8.dp))
                         product!!.originalPrice?.let {
-                            Text("原价：¥$it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("原价：¥$it", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
                         }
-                        Text("销量：${product!!.sales ?: 0}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text("销量：${product!!.sales ?: 0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary, modifier = Modifier.padding(top = 4.dp))
                         Spacer(Modifier.height(16.dp))
-                        HorizontalDivider()
+                        GlassDivider()
                         Spacer(Modifier.height(16.dp))
-                        Text(product!!.description ?: "", style = MaterialTheme.typography.bodyLarge)
+                        Text(product!!.description ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                    }
+                }
+
+                // 底部操作栏
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    alpha = 0.15f
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("¥${product!!.price ?: 0}", style = MaterialTheme.typography.headlineSmall, color = AppColors.accent)
+                        GlassButton(
+                            text = "加入购物车",
+                            onClick = {
+                                requireLogin {
+                                    cartViewModel.addToCart(product!!.id ?: 0) {
+                                        cartMsg = "已加入购物车"
+                                    }
+                                }
+                            }
+                        )
                     }
                 }
             }

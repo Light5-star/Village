@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -15,8 +16,8 @@ import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.DiseaseApi
 import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.DiseaseDetectionResult
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiseaseScreen(onBack: () -> Unit = {}) {
     val api: DiseaseApi = koinInject()
@@ -56,43 +57,42 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("病虫害检测") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(title = "病虫害检测", onBack = onBack)
+
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 作物类型选择
-            Text("选择作物类型", style = MaterialTheme.typography.titleMedium)
+            Text("选择作物类型", style = MaterialTheme.typography.titleMedium, color = AppColors.textPrimary)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
                 crops.forEach { (key, label) ->
-                    FilterChip(selected = selectedKind == key, onClick = { selectedKind = key }, label = { Text(label) })
+                    GlassChip(text = label, selected = selectedKind == key, onClick = { selectedKind = key })
                 }
             }
 
             // 置信度滑块
-            Text("置信度阈值: ${(confidence * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleMedium)
-            Slider(value = confidence.toFloat(), onValueChange = { confidence = it.toDouble() }, valueRange = 0.1f..0.9f, steps = 7)
+            Text("置信度阈值: ${(confidence * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleMedium, color = AppColors.textPrimary)
+            Slider(
+                value = confidence.toFloat(),
+                onValueChange = { confidence = it.toDouble() },
+                valueRange = 0.1f..0.9f,
+                steps = 7,
+                colors = SliderDefaults.colors(thumbColor = AppColors.accent, activeTrackColor = AppColors.accent)
+            )
 
             // 图片选择
-            Button(
+            GlassButton(
+                text = if (isUploading) "上传中..." else "选择图片",
                 onClick = { imagePicker.launch() },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isUploading && !isDetecting
-            ) {
-                if (isUploading) Text("上传中...") else Text("选择图片")
-            }
+            )
 
             // 已选图片预览
             imageUrl?.let { url ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                         AsyncImage(
                             model = HttpClientFactory.BASE_URL + url,
@@ -101,13 +101,14 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                             contentScale = ContentScale.Fit
                         )
                         if (isUploading) {
-                            CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                            CircularProgressIndicator(modifier = Modifier.size(32.dp), color = AppColors.accent)
                         }
                     }
                 }
 
                 // 检测按钮
-                Button(
+                GlassButton(
+                    text = if (isDetecting) "检测中..." else "开始检测",
                     onClick = {
                         scope.launch {
                             isDetecting = true
@@ -129,17 +130,15 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isDetecting
-                ) {
-                    if (isDetecting) Text("检测中...") else Text("开始检测")
-                }
+                )
             }
 
             // 检测结果
             result?.let { res ->
-                HorizontalDivider()
-                Text("检测结果", style = MaterialTheme.typography.titleMedium)
+                GlassDivider()
+                Text("检测结果", style = MaterialTheme.typography.titleMedium, color = AppColors.textPrimary)
                 res.outImg?.let { outImgUrl ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
                         AsyncImage(
                             model = HttpClientFactory.BASE_URL + outImgUrl,
                             contentDescription = "检测结果图",
@@ -149,24 +148,24 @@ fun DiseaseScreen(onBack: () -> Unit = {}) {
                     }
                 }
                 res.label?.let { label ->
-                    Text("检测标签: $label", style = MaterialTheme.typography.bodyMedium)
+                    Text("检测标签: $label", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary)
                 }
                 res.confidence?.let { conf ->
-                    Text("置信度: $conf", style = MaterialTheme.typography.bodyMedium)
+                    Text("置信度: $conf", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary)
                 }
                 res.allTime?.let { time ->
-                    Text("检测耗时: ${time}ms", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("检测耗时: ${time}ms", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
                 }
             }
 
             // 错误提示
             error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Text(it, color = AppColors.accentWarm, style = MaterialTheme.typography.bodyMedium)
             }
 
             if (isDetecting) {
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = AppColors.accent)
                 }
             }
         }

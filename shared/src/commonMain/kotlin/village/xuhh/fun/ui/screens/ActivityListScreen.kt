@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -17,8 +18,8 @@ import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.ActivityApi
 import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.Activity
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityListScreen(
     onActivityClick: (Long) -> Unit = {},
@@ -64,35 +65,32 @@ fun ActivityListScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("活动") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
-                actions = {
-                    TextButton(onClick = { scope.launch { loadPage(1) } }) { Text("刷新") }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(
+            title = "活动",
+            onBack = onBack,
+            actions = {
+                TextButton(onClick = { scope.launch { loadPage(1) } }) { Text("刷新", color = AppColors.textPrimary) }
+            }
+        )
+
         if (isLoading && activities.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
         } else if (activities.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text("暂无活动", style = MaterialTheme.typography.bodyLarge) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("暂无活动", style = MaterialTheme.typography.bodyLarge, color = AppColors.textSecondary) }
         } else {
-            LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(padding)) {
+            LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(activities) { activity ->
                     ActivityListItem(activity, onClick = { onActivityClick(activity.id ?: 0) })
                 }
                 if (isLoading) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(modifier = Modifier.size(24.dp)) }
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(modifier = Modifier.size(24.dp), color = AppColors.accent) }
                     }
                 }
                 if (!hasMore && activities.isNotEmpty()) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { Text("没有更多了", style = MaterialTheme.typography.bodySmall) }
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { Text("没有更多了", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary) }
                     }
                 }
             }
@@ -102,8 +100,8 @@ fun ActivityListScreen(
 
 @Composable
 private fun ActivityListItem(activity: Activity, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.height(100.dp)) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.height(100.dp).padding(0.dp)) {
             activity.coverImage?.let { img ->
                 AsyncImage(
                     model = HttpClientFactory.BASE_URL + img,
@@ -113,14 +111,14 @@ private fun ActivityListItem(activity: Activity, onClick: () -> Unit) {
                 )
             }
             Column(modifier = Modifier.padding(12.dp).weight(1f)) {
-                Text(activity.title ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                activity.location?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.padding(top = 2.dp)) }
+                Text(activity.title ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = AppColors.textPrimary)
+                activity.location?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.padding(top = 2.dp), color = AppColors.textSecondary) }
                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     activity.registrationFee?.let { fee ->
-                        if (fee > 0) Text("¥$fee", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        else Text("免费", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        if (fee > 0) Text("¥$fee", style = MaterialTheme.typography.labelSmall, color = AppColors.accent)
+                        else Text("免费", style = MaterialTheme.typography.labelSmall, color = AppColors.accent)
                     }
-                    Text("${activity.currentParticipants ?: 0}/${activity.maxParticipants ?: 0}人", style = MaterialTheme.typography.labelSmall)
+                    Text("${activity.currentParticipants ?: 0}/${activity.maxParticipants ?: 0}人", style = MaterialTheme.typography.labelSmall, color = AppColors.textSecondary)
                 }
             }
         }

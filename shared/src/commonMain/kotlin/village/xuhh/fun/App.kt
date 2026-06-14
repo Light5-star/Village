@@ -1,10 +1,16 @@
 package village.xuhh.`fun`
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -12,88 +18,108 @@ import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.TokenManager
 import village.xuhh.`fun`.navigation.AppTab
 import village.xuhh.`fun`.ui.screens.*
+import village.xuhh.`fun`.ui.theme.*
 
 @Composable
 fun App() {
-    MaterialTheme {
+    var isLightTheme by remember { mutableStateOf(false) }
+
+    GlassTheme(isLight = isLightTheme) {
         val tokenManager: TokenManager = koinInject()
         var currentTab by remember { mutableStateOf(AppTab.HOME) }
         var showLogin by remember { mutableStateOf(false) }
         var showDetail by remember { mutableStateOf<DetailRoute?>(null) }
 
-        // 登录状态恢复：TokenManager 从持久化存储读取，isLoggedIn 自动生效
-        // 路由守卫：需要登录的操作
         val requireLogin: (() -> Unit) -> Unit = { action ->
             if (tokenManager.isLoggedIn) action()
             else showLogin = true
         }
 
-        if (showLogin) {
-            LoginScreen(
-                onLoginSuccess = { showLogin = false },
-                onBack = { showLogin = false }
-            )
-        } else if (showDetail != null) {
-            DetailScreen(
-                route = showDetail!!,
-                onBack = { showDetail = null },
-                requireLogin = requireLogin,
-                onNavigate = { showDetail = it }
-            )
-        } else {
-            Scaffold(
-                bottomBar = {
-                    NavigationBar {
-                        AppTab.entries.forEach { tab ->
-                            NavigationBarItem(
-                                icon = {
-                                    Box(contentAlignment = Alignment.Center) {
+        GradientBackground(modifier = Modifier.fillMaxSize()) {
+            if (showLogin) {
+                LoginScreen(
+                    onLoginSuccess = { showLogin = false },
+                    onBack = { showLogin = false }
+                )
+            } else if (showDetail != null) {
+                DetailScreen(
+                    route = showDetail!!,
+                    onBack = { showDetail = null },
+                    requireLogin = requireLogin,
+                    onNavigate = { showDetail = it }
+                )
+            } else {
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    bottomBar = {
+                        NavigationBar(
+                            containerColor = AppColors.glassBg.copy(alpha = 0.15f),
+                            contentColor = AppColors.textPrimary,
+                            tonalElevation = 0.dp,
+                            modifier = Modifier.clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                        ) {
+                            AppTab.entries.forEach { tab ->
+                                val selected = currentTab == tab
+                                NavigationBarItem(
+                                    icon = {
                                         Text(
-                                            tab.iconChar,
+                                            tab.icon,
                                             fontSize = 20.sp,
-                                            fontWeight = FontWeight.Bold
+                                            color = if (selected) AppColors.accent else AppColors.textHint
                                         )
-                                    }
-                                },
-                                label = { Text(tab.label) },
-                                selected = currentTab == tab,
-                                onClick = { currentTab = tab }
-                            )
+                                    },
+                                    label = {
+                                        Text(
+                                            tab.label,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (selected) AppColors.accent else AppColors.textHint
+                                        )
+                                    },
+                                    selected = selected,
+                                    onClick = { currentTab = tab },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = Color.Transparent
+                                    )
+                                )
+                            }
                         }
                     }
-                }
-            ) { innerPadding ->
-                Box(modifier = Modifier.padding(innerPadding)) {
-                    when (currentTab) {
-                        AppTab.HOME -> HomeScreen(
-                            onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
-                            onProductClick = { showDetail = DetailRoute.Product(it) },
-                            onNewsClick = { showDetail = DetailRoute.News(it) },
-                            onActivityClick = { showDetail = DetailRoute.ActivityList },
-                            onDiseaseClick = { showDetail = DetailRoute.Disease }
-                        )
-                        AppTab.ATTRACTIONS -> AttractionsScreen(
-                            onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
-                        )
-                        AppTab.MALL -> MallScreen(
-                            onProductClick = { showDetail = DetailRoute.Product(it) }
-                        )
-                        AppTab.FORUM -> ForumScreen(
-                            onPostClick = { showDetail = DetailRoute.ForumPost(it) },
-                            onCreatePost = { requireLogin { showDetail = DetailRoute.CreatePost } }
-                        )
-                        AppTab.PROFILE -> ProfileScreen(
-                            onLoginClick = { showLogin = true },
-                            onLogoutClick = { currentTab = AppTab.HOME },
-                            onOrderClick = { requireLogin { showDetail = DetailRoute.Orders } },
-                            onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
-                            onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } },
-                            onCartClick = { requireLogin { showDetail = DetailRoute.Cart } },
-                            onChatClick = { showDetail = DetailRoute.Chat },
-                            onEditProfileClick = { requireLogin { showDetail = DetailRoute.EditProfile } },
-                            onMyActivitiesClick = { requireLogin { showDetail = DetailRoute.MyActivities } },
-                            onMyPostsClick = { requireLogin { showDetail = DetailRoute.MyPosts } }
-                        )
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        when (currentTab) {
+                            AppTab.HOME -> HomeScreen(
+                                onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
+                                onProductClick = { showDetail = DetailRoute.Product(it) },
+                                onNewsClick = { showDetail = DetailRoute.News(it) },
+                                onActivityClick = { showDetail = DetailRoute.ActivityList },
+                                onDiseaseClick = { showDetail = DetailRoute.Disease }
+                            )
+                            AppTab.ATTRACTIONS -> AttractionsScreen(
+                                onAttractionClick = { showDetail = DetailRoute.Attraction(it) }
+                            )
+                            AppTab.MALL -> MallScreen(
+                                onProductClick = { showDetail = DetailRoute.Product(it) }
+                            )
+                            AppTab.FORUM -> ForumScreen(
+                                onPostClick = { showDetail = DetailRoute.ForumPost(it) },
+                                onCreatePost = { requireLogin { showDetail = DetailRoute.CreatePost } }
+                            )
+                            AppTab.PROFILE -> ProfileScreen(
+                                onLoginClick = { showLogin = true },
+                                onLogoutClick = { currentTab = AppTab.HOME },
+                                onOrderClick = { requireLogin { showDetail = DetailRoute.Orders } },
+                                onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
+                                onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } },
+                                onCartClick = { requireLogin { showDetail = DetailRoute.Cart } },
+                                onChatClick = { showDetail = DetailRoute.Chat },
+                                onEditProfileClick = { requireLogin { showDetail = DetailRoute.EditProfile } },
+                                onMyActivitiesClick = { requireLogin { showDetail = DetailRoute.MyActivities } },
+                                onMyPostsClick = { requireLogin { showDetail = DetailRoute.MyPosts } },
+                                onToggleTheme = { isLightTheme = !isLightTheme },
+                                isLightTheme = isLightTheme
+                            )
+                        }
                     }
                 }
             }

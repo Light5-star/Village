@@ -5,13 +5,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.viewmodel.ProfileViewModel
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangePasswordScreen(onBack: () -> Unit) {
     val viewModel: ProfileViewModel = koinInject()
@@ -24,6 +25,13 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
     var confirmPassword by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
 
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = AppColors.textPrimary, unfocusedTextColor = AppColors.textPrimary,
+        focusedBorderColor = AppColors.accent, unfocusedBorderColor = AppColors.glassBorder.copy(alpha = 0.3f),
+        focusedLabelColor = AppColors.accent, unfocusedLabelColor = AppColors.textSecondary,
+        cursorColor = AppColors.accent
+    )
+
     LaunchedEffect(success) {
         if (success) {
             oldPassword = ""
@@ -33,17 +41,11 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("修改密码") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(title = "修改密码", onBack = onBack)
+
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier = Modifier.weight(1f).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedTextField(
@@ -53,7 +55,8 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                colors = textFieldColors
             )
             OutlinedTextField(
                 value = newPassword,
@@ -62,7 +65,8 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                colors = textFieldColors
             )
             OutlinedTextField(
                 value = confirmPassword,
@@ -71,18 +75,20 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                colors = textFieldColors
             )
 
             (localError ?: error)?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(it, color = AppColors.accentWarm, style = MaterialTheme.typography.bodySmall)
             }
 
             if (success) {
-                Text("密码修改成功", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+                Text("密码修改成功", color = AppColors.accentSecondary, style = MaterialTheme.typography.bodyMedium)
             }
 
-            Button(
+            GlassButton(
+                text = if (isLoading) "修改中..." else "确认修改",
                 onClick = {
                     when {
                         oldPassword.isBlank() -> localError = "请输入当前密码"
@@ -95,10 +101,7 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isLoading
-            ) {
-                if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text("确认修改")
-            }
+            )
         }
     }
 }

@@ -5,14 +5,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.ActivityRegistrationApi
 import village.xuhh.`fun`.model.ActivityRegistration
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyActivitiesScreen(onBack: () -> Unit = {}) {
     val api: ActivityRegistrationApi = koinInject()
@@ -38,27 +40,21 @@ fun MyActivitiesScreen(onBack: () -> Unit = {}) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("我的活动") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(title = "我的活动", onBack = onBack)
+
         when {
-            isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                CircularProgressIndicator()
+            isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = AppColors.accent)
             }
-            error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Text(error ?: "加载失败", color = MaterialTheme.colorScheme.error)
+            error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(error ?: "加载失败", color = AppColors.accentWarm)
             }
-            registrations.isEmpty() -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Text("暂无报名记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            registrations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("暂无报名记录", color = AppColors.textSecondary)
             }
             else -> Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.weight(1f).padding(16.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 registrations.forEach { reg ->
@@ -71,14 +67,14 @@ fun MyActivitiesScreen(onBack: () -> Unit = {}) {
 
 @Composable
 private fun RegistrationCard(reg: ActivityRegistration) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("报名编号: ${reg.registrationNo ?: "-"}", style = MaterialTheme.typography.titleSmall)
-            Text("参与者: ${reg.participantName ?: "-"}", style = MaterialTheme.typography.bodyMedium)
-            Text("人数: ${reg.participantCount ?: 1}", style = MaterialTheme.typography.bodySmall)
+            Text("报名编号: ${reg.registrationNo ?: "-"}", style = MaterialTheme.typography.titleSmall, color = AppColors.textPrimary)
+            Text("参与者: ${reg.participantName ?: "-"}", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary)
+            Text("人数: ${reg.participantCount ?: 1}", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
 
             reg.registrationFee?.let { fee ->
-                if (fee > 0) Text("费用: ¥${(fee * 100).toInt() / 100.0}", style = MaterialTheme.typography.bodySmall)
+                if (fee > 0) Text("费用: ¥${(fee * 100).toInt() / 100.0}", style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,7 +83,7 @@ private fun RegistrationCard(reg: ActivityRegistration) {
                 StatusChip("签到", reg.checkInStatus, mapOf(0 to "未签到", 1 to "已签到"))
             }
 
-            reg.createdAt?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            reg.createdAt?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary) }
         }
     }
 }
@@ -96,12 +92,9 @@ private fun RegistrationCard(reg: ActivityRegistration) {
 private fun StatusChip(label: String, status: Int?, statusMap: Map<Int, String>) {
     val text = statusMap[status] ?: "未知"
     val color = when (status) {
-        2, 1 -> MaterialTheme.colorScheme.primary
-        3, 4 -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        2, 1 -> AppColors.accent
+        3, 4 -> AppColors.accentWarm
+        else -> AppColors.textSecondary
     }
-    AssistChip(
-        onClick = {},
-        label = { Text("$label: $text", style = MaterialTheme.typography.labelSmall, color = color) }
-    )
+    GlassChip(text = "$label: $text", selected = status == 2 || status == 1, onClick = {})
 }

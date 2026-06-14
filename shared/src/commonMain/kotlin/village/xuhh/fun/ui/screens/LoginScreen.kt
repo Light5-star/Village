@@ -2,20 +2,23 @@ package village.xuhh.`fun`.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.viewmodel.AuthViewModel
 import village.xuhh.`fun`.viewmodel.AuthUiState
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit = {},
@@ -40,20 +43,14 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(if (isRegisterMode) "注册" else "登录") },
-                navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text("返回")
-                    }
-                }
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(
+            title = if (isRegisterMode) "注册" else "登录",
+            onBack = onBack
+        )
+
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(48.dp))
@@ -61,7 +58,8 @@ fun LoginScreen(
             Text(
                 "新桃源智界",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = AppColors.textPrimary,
+                fontWeight = FontWeight.Bold
             )
 
             Spacer(Modifier.height(48.dp))
@@ -71,7 +69,17 @@ fun LoginScreen(
                 onValueChange = { username = it },
                 label = { Text("用户名") },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = AppColors.textPrimary,
+                    unfocusedTextColor = AppColors.textPrimary,
+                    focusedBorderColor = AppColors.accent,
+                    unfocusedBorderColor = AppColors.glassBorder.copy(alpha = 0.3f),
+                    focusedLabelColor = AppColors.accent,
+                    unfocusedLabelColor = AppColors.textSecondary,
+                    cursorColor = AppColors.accent
+                ),
+                shape = RoundedCornerShape(12.dp)
             )
 
             Spacer(Modifier.height(12.dp))
@@ -83,7 +91,17 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = AppColors.textPrimary,
+                    unfocusedTextColor = AppColors.textPrimary,
+                    focusedBorderColor = AppColors.accent,
+                    unfocusedBorderColor = AppColors.glassBorder.copy(alpha = 0.3f),
+                    focusedLabelColor = AppColors.accent,
+                    unfocusedLabelColor = AppColors.textSecondary,
+                    cursorColor = AppColors.accent
+                ),
+                shape = RoundedCornerShape(12.dp)
             )
 
             if (isRegisterMode) {
@@ -94,16 +112,27 @@ fun LoginScreen(
                     label = { Text("邮箱（选填）") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = AppColors.textPrimary,
+                        unfocusedTextColor = AppColors.textPrimary,
+                        focusedBorderColor = AppColors.accent,
+                        unfocusedBorderColor = AppColors.glassBorder.copy(alpha = 0.3f),
+                        focusedLabelColor = AppColors.accent,
+                        unfocusedLabelColor = AppColors.textSecondary,
+                        cursorColor = AppColors.accent
+                    ),
+                    shape = RoundedCornerShape(12.dp)
                 )
             }
 
             Spacer(Modifier.height(24.dp))
 
             if (uiState is AuthUiState.Loading) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = AppColors.accent)
             } else {
-                Button(
+                GlassButton(
+                    text = if (isRegisterMode) "注册" else "登录",
                     onClick = {
                         if (isRegisterMode) {
                             viewModel.register(username, password, email.ifBlank { null })
@@ -113,14 +142,12 @@ fun LoginScreen(
                     },
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     enabled = username.isNotBlank() && password.isNotBlank()
-                ) {
-                    Text(if (isRegisterMode) "注册" else "登录")
-                }
+                )
             }
 
             if (uiState is AuthUiState.Error) {
                 Spacer(Modifier.height(12.dp))
-                Text((uiState as AuthUiState.Error).message, color = MaterialTheme.colorScheme.error)
+                Text((uiState as AuthUiState.Error).message, color = AppColors.accentWarm)
             }
 
             Spacer(Modifier.height(16.dp))
@@ -129,7 +156,10 @@ fun LoginScreen(
                 isRegisterMode = !isRegisterMode
                 viewModel.resetState()
             }) {
-                Text(if (isRegisterMode) "已有账号？去登录" else "没有账号？去注册")
+                Text(
+                    if (isRegisterMode) "已有账号？去登录" else "没有账号？去注册",
+                    color = AppColors.textSecondary
+                )
             }
         }
     }

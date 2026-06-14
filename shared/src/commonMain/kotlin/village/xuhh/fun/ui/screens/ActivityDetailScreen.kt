@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -18,8 +19,8 @@ import village.xuhh.`fun`.api.ActivityRegistrationApi
 import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.model.Activity
 import village.xuhh.`fun`.model.ActivityRegistration
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityDetailScreen(
     id: Long,
@@ -48,35 +49,18 @@ fun ActivityDetailScreen(
 
     LaunchedEffect(id) { loadData() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(activity?.title ?: "活动详情", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } }
-            )
-        },
-        bottomBar = {
-            activity?.let {
-                BottomAppBar {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${it.currentParticipants ?: 0}/${it.maxParticipants ?: 0} 人", style = MaterialTheme.typography.bodyMedium)
-                        Button(
-                            onClick = { requireLogin { showRegDialog = true } },
-                            enabled = it.status == 2 && !hasRegistered
-                        ) {
-                            Text(if (hasRegistered) "已报名" else "立即报名")
-                        }
-                    }
-                }
-            }
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(
+            title = activity?.title ?: "活动详情",
+            onBack = onBack
+        )
+
         if (isLoading) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
         } else if (error != null) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(error!!, color = AppColors.accentWarm) }
         } else if (activity != null) {
-            Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 activity!!.coverImage?.let { img ->
                     AsyncImage(
                         model = HttpClientFactory.BASE_URL + img,
@@ -86,19 +70,33 @@ fun ActivityDetailScreen(
                     )
                 }
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(activity!!.title ?: "", style = MaterialTheme.typography.headlineSmall)
+                    Text(activity!!.title ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                     Spacer(Modifier.height(8.dp))
-                    activity!!.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    activity!!.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AppColors.textSecondary) }
                     Spacer(Modifier.height(12.dp))
-                    activity!!.location?.let { Text("地点：$it", style = MaterialTheme.typography.bodyMedium) }
-                    activity!!.startTime?.let { Text("开始时间：$it", style = MaterialTheme.typography.bodyMedium) }
-                    activity!!.endTime?.let { Text("结束时间：$it", style = MaterialTheme.typography.bodyMedium) }
-                    activity!!.registrationFee?.let { if (it > 0) Text("报名费：¥$it", style = MaterialTheme.typography.bodyMedium) else Text("免费参加", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
-                    activity!!.organizer?.let { Text("组织者：$it", style = MaterialTheme.typography.bodyMedium) }
+                    activity!!.location?.let { Text("地点：$it", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary) }
+                    activity!!.startTime?.let { Text("开始时间：$it", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary) }
+                    activity!!.endTime?.let { Text("结束时间：$it", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary) }
+                    activity!!.registrationFee?.let { if (it > 0) Text("报名费：¥$it", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary) else Text("免费参加", style = MaterialTheme.typography.bodyMedium, color = AppColors.accent) }
+                    activity!!.organizer?.let { Text("组织者：$it", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary) }
                     Spacer(Modifier.height(16.dp))
-                    HorizontalDivider()
+                    GlassDivider()
                     Spacer(Modifier.height(16.dp))
-                    Text(activity!!.description ?: "", style = MaterialTheme.typography.bodyLarge)
+                    Text(activity!!.description ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
+                }
+            }
+
+            // 底部操作栏
+            activity?.let {
+                GlassCard(modifier = Modifier.fillMaxWidth(), alpha = 0.15f, cornerRadius = 0.dp) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${it.currentParticipants ?: 0}/${it.maxParticipants ?: 0} 人", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary)
+                        GlassButton(
+                            text = if (hasRegistered) "已报名" else "立即报名",
+                            onClick = { requireLogin { showRegDialog = true } },
+                            enabled = it.status == 2 && !hasRegistered
+                        )
+                    }
                 }
             }
         }
@@ -110,16 +108,22 @@ fun ActivityDetailScreen(
         var phone by remember { mutableStateOf("") }
         var count by remember { mutableStateOf("1") }
         var remarks by remember { mutableStateOf("") }
+        val textFieldColors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = AppColors.textPrimary, unfocusedTextColor = AppColors.textPrimary,
+            focusedBorderColor = AppColors.accent, unfocusedBorderColor = AppColors.glassBorder.copy(alpha = 0.3f),
+            focusedLabelColor = AppColors.accent, unfocusedLabelColor = AppColors.textSecondary,
+            cursorColor = AppColors.accent
+        )
 
         AlertDialog(
             onDismissRequest = { showRegDialog = false },
-            title = { Text("活动报名") },
+            title = { Text("活动报名", color = AppColors.textPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("姓名") }, singleLine = true)
-                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("手机号") }, singleLine = true)
-                    OutlinedTextField(value = count, onValueChange = { count = it }, label = { Text("参与人数") }, singleLine = true)
-                    OutlinedTextField(value = remarks, onValueChange = { remarks = it }, label = { Text("备注") }, singleLine = true)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("姓名") }, singleLine = true, colors = textFieldColors)
+                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("手机号") }, singleLine = true, colors = textFieldColors)
+                    OutlinedTextField(value = count, onValueChange = { count = it }, label = { Text("参与人数") }, singleLine = true, colors = textFieldColors)
+                    OutlinedTextField(value = remarks, onValueChange = { remarks = it }, label = { Text("备注") }, singleLine = true, colors = textFieldColors)
                 }
             },
             confirmButton = {
@@ -137,9 +141,9 @@ fun ActivityDetailScreen(
                             showRegDialog = false
                         } catch (_: Exception) {}
                     }
-                }, enabled = name.isNotBlank() && phone.isNotBlank()) { Text("确认报名") }
+                }, enabled = name.isNotBlank() && phone.isNotBlank()) { Text("确认报名", color = AppColors.accent) }
             },
-            dismissButton = { TextButton(onClick = { showRegDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = { showRegDialog = false }) { Text("取消", color = AppColors.textSecondary) } }
         )
     }
 }

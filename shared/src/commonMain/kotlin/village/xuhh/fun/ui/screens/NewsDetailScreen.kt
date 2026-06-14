@@ -7,16 +7,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.api.NewsApi
 import village.xuhh.`fun`.model.News
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
     val api: NewsApi = koinInject()
@@ -36,21 +36,17 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(news?.title ?: "资讯详情", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    TextButton(onClick = onBack) { Text("返回") }
-                }
-            )
-        }
-    ) { padding ->
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(
+            title = news?.title ?: "资讯详情",
+            onBack = onBack
+        )
+
         when {
-            isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
+            isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
+            error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(error!!, color = AppColors.accentWarm) }
             news != null -> {
-                Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     news!!.coverImage?.let { url ->
                         AsyncImage(
                             model = HttpClientFactory.BASE_URL + url,
@@ -59,18 +55,18 @@ fun NewsDetailScreen(id: Long, onBack: () -> Unit) {
                             contentScale = ContentScale.Crop
                         )
                     }
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(news!!.title ?: "", style = MaterialTheme.typography.headlineSmall)
+                    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(news!!.title ?: "", style = MaterialTheme.typography.headlineSmall, color = AppColors.textPrimary)
                         Spacer(Modifier.height(8.dp))
                         Row {
-                            news!!.author?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            news!!.author?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary) }
                             Spacer(Modifier.width(12.dp))
-                            news!!.createTime?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            news!!.createTime?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = AppColors.textSecondary) }
                         }
                         Spacer(Modifier.height(16.dp))
-                        HorizontalDivider()
+                        GlassDivider()
                         Spacer(Modifier.height(16.dp))
-                        Text(news!!.content ?: "", style = MaterialTheme.typography.bodyLarge)
+                        Text(news!!.content ?: "", style = MaterialTheme.typography.bodyLarge, color = AppColors.textPrimary)
                     }
                 }
             }

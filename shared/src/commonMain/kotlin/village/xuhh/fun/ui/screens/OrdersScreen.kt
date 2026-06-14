@@ -7,13 +7,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.model.Order
 import village.xuhh.`fun`.viewmodel.OrderViewModel
+import village.xuhh.`fun`.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersScreen(onBack: () -> Unit = {}) {
     val viewModel: OrderViewModel = koinInject()
@@ -29,29 +30,22 @@ fun OrdersScreen(onBack: () -> Unit = {}) {
         viewModel.loadOrders(status)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("我的订单") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = selectedTab) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
-                }
+    Column(modifier = Modifier.fillMaxSize()) {
+        GlassTopBar(title = "我的订单", onBack = onBack)
+
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            tabs.forEachIndexed { index, title ->
+                GlassChip(text = title, selected = selectedTab == index, onClick = { selectedTab = index })
             }
-            if (isLoading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (orders.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("暂无订单", style = MaterialTheme.typography.bodyLarge) }
-            } else {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(orders) { order -> OrderCard(order, onCancel = { viewModel.cancelOrder(order.id ?: 0) }, onConfirm = { viewModel.confirmOrder(order.id ?: 0) }) }
-                }
+        }
+
+        if (isLoading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
+        } else if (orders.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("暂无订单", style = MaterialTheme.typography.bodyLarge, color = AppColors.textSecondary) }
+        } else {
+            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(orders) { order -> OrderCard(order, onCancel = { viewModel.cancelOrder(order.id ?: 0) }, onConfirm = { viewModel.confirmOrder(order.id ?: 0) }) }
             }
         }
     }
@@ -59,25 +53,25 @@ fun OrdersScreen(onBack: () -> Unit = {}) {
 
 @Composable
 private fun OrderCard(order: Order, onCancel: () -> Unit, onConfirm: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(order.orderNo ?: "", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(order.statusDesc ?: "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(order.orderNo ?: "", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = AppColors.textSecondary)
+                Text(order.statusDesc ?: "", style = MaterialTheme.typography.labelSmall, color = AppColors.accent)
             }
             order.orderItems?.forEach { item ->
                 Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                    Text("${item.productName} x${item.quantity}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text("¥${item.totalPrice ?: 0.0}", style = MaterialTheme.typography.bodyMedium)
+                    Text("${item.productName} x${item.quantity}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), color = AppColors.textPrimary)
+                    Text("¥${item.totalPrice ?: 0.0}", style = MaterialTheme.typography.bodyMedium, color = AppColors.textPrimary)
                 }
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            GlassDivider(modifier = Modifier.padding(vertical = 4.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("实付: ¥${((order.actualAmount ?: 0.0) * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text("实付: ¥${((order.actualAmount ?: 0.0) * 100).toInt() / 100.0}", style = MaterialTheme.typography.titleSmall, color = AppColors.accent)
                 Row {
                     when (order.orderStatus) {
-                        1 -> OutlinedButton(onClick = onCancel) { Text("取消") }
-                        3 -> Button(onClick = onConfirm) { Text("确认收货") }
+                        1 -> GlassButton(text = "取消", onClick = onCancel, isPrimary = false)
+                        3 -> GlassButton(text = "确认收货", onClick = onConfirm)
                     }
                 }
             }
