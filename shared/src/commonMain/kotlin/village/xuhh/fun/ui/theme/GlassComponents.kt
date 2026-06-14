@@ -47,7 +47,7 @@ object AppColors {
     val onSurface: Color @Composable get() = if (dark) GlassColors.Dark.onSurface else GlassColors.Light.onSurface
 }
 
-val LocalIsLightTheme = compositionLocalOf { false }
+val LocalIsLightTheme = compositionLocalOf { true }
 
 @Composable
 fun GlassTheme(isLight: Boolean = false, content: @Composable () -> Unit) {
@@ -96,6 +96,7 @@ fun GlassCard(
     alpha: Float = 0.2f,
     cornerRadius: Dp = 20.dp,
     borderAlpha: Float = 0.35f,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val bgColor = AppColors.glassBg
@@ -108,7 +109,10 @@ fun GlassCard(
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
         content = {
-            Column(content = content)
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content
+            )
         }
     )
 }
@@ -126,7 +130,7 @@ fun GlassTopBar(
         border = BorderStroke(1.dp, AppColors.glassBorder.copy(alpha = 0.15f))
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBack != null) {
@@ -163,7 +167,7 @@ fun GlassButton(
         border = BorderStroke(1.dp, if (isPrimary) accent.copy(alpha = 0.5f) else AppColors.glassBorder.copy(alpha = 0.3f)),
         enabled = enabled
     ) {
-        Box(modifier = Modifier.padding(vertical = 12.dp, horizontal = 24.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
