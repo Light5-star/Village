@@ -15,6 +15,7 @@ import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.HttpClientFactory
 import village.xuhh.`fun`.api.ProductApi
 import village.xuhh.`fun`.model.Product
+import village.xuhh.`fun`.viewmodel.CartViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,9 +25,11 @@ fun ProductDetailScreen(
     requireLogin: ((() -> Unit) -> Unit)
 ) {
     val api: ProductApi = koinInject()
+    val cartViewModel: CartViewModel = koinInject()
     var product by remember { mutableStateOf<Product?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var cartMsg by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(id) {
         try {
@@ -54,7 +57,13 @@ fun ProductDetailScreen(
                 BottomAppBar {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("¥${it.price ?: 0}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                        Button(onClick = { requireLogin { /* TODO: 加入购物车 */ } }) {
+                        Button(onClick = {
+                            requireLogin {
+                                cartViewModel.addToCart(it.id ?: 0) {
+                                    cartMsg = "已加入购物车"
+                                }
+                            }
+                        }) {
                             Text("加入购物车")
                         }
                     }
@@ -62,6 +71,10 @@ fun ProductDetailScreen(
             }
         }
     ) { padding ->
+        // 加入购物车提示
+        LaunchedEffect(cartMsg) {
+            if (cartMsg != null) cartMsg = null
+        }
         when {
             isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             error != null -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }

@@ -2,9 +2,13 @@ package village.xuhh.`fun`.api
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 import village.xuhh.`fun`.model.*
 
@@ -134,6 +138,103 @@ class ActivityApi(private val client: HttpClient) {
 
     suspend fun getActivity(id: Long): ApiResponse<Activity> =
         client.get("${API}activities/$id").body()
+}
+
+class CartApi(private val client: HttpClient) {
+
+    suspend fun getCart(): ApiResponse<List<CartItem>> =
+        client.get("${API}cart").body()
+
+    suspend fun addToCart(productId: Long, quantity: Int = 1): ApiResponse<CartItem> =
+        client.post("${API}cart/add") {
+            url.parameters.append("productId", productId.toString())
+            url.parameters.append("quantity", quantity.toString())
+        }.body()
+
+    suspend fun updateCartItem(productId: Long, quantity: Int): ApiResponse<CartItem> =
+        client.put("${API}cart/update") {
+            url.parameters.append("productId", productId.toString())
+            url.parameters.append("quantity", quantity.toString())
+        }.body()
+
+    suspend fun removeItems(productIds: List<Long>): ApiResponse<Unit> =
+        client.delete("${API}cart/remove") {
+            contentType(ContentType.Application.Json)
+            setBody(productIds)
+        }.body()
+
+    suspend fun clearCart(): ApiResponse<Unit> =
+        client.delete("${API}cart/clear").body()
+
+    suspend fun getCartCount(): ApiResponse<Int> =
+        client.get("${API}cart/count").body()
+}
+
+class OrderApi(private val client: HttpClient) {
+
+    suspend fun getOrders(
+        pageNum: Int = 1,
+        pageSize: Int = 10,
+        orderStatus: Int? = null
+    ): ApiResponse<PageResponse<Order>> =
+        client.get("${API}orders/user-orders") {
+            url.parameters.append("pageNum", pageNum.toString())
+            url.parameters.append("pageSize", pageSize.toString())
+            orderStatus?.let { url.parameters.append("status", it.toString()) }
+        }.body()
+
+    suspend fun getOrder(id: Long): ApiResponse<Order> =
+        client.get("${API}orders/$id").body()
+
+    suspend fun createOrderFromCart(request: CreateOrderFromCartRequest): ApiResponse<Order> =
+        client.post("${API}orders/from-cart") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun cancelOrder(id: Long, cancelReason: String? = null): ApiResponse<Order> =
+        client.put("${API}orders/$id/cancel") {
+            cancelReason?.let { url.parameters.append("cancelReason", it) }
+        }.body()
+
+    suspend fun confirmOrder(id: Long): ApiResponse<Order> =
+        client.put("${API}orders/$id/confirm").body()
+
+    suspend fun payOrder(request: PaymentRequest): ApiResponse<Boolean> =
+        client.post("${API}orders/pay") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    suspend fun getOrderStatistics(): ApiResponse<OrderStatistics> =
+        client.get("${API}orders/statistics").body()
+}
+
+class AddressApi(private val client: HttpClient) {
+
+    suspend fun getAddresses(): ApiResponse<List<Address>> =
+        client.get("${API}addresses").body()
+
+    suspend fun getAddress(id: Long): ApiResponse<Address> =
+        client.get("${API}addresses/$id").body()
+
+    suspend fun addAddress(address: Address): ApiResponse<Address> =
+        client.post("${API}addresses") {
+            contentType(ContentType.Application.Json)
+            setBody(address)
+        }.body()
+
+    suspend fun updateAddress(id: Long, address: Address): ApiResponse<Address> =
+        client.put("${API}addresses/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(address)
+        }.body()
+
+    suspend fun deleteAddress(id: Long): ApiResponse<Unit> =
+        client.delete("${API}addresses/$id").body()
+
+    suspend fun setDefault(id: Long): ApiResponse<Unit> =
+        client.put("${API}addresses/$id/default").body()
 }
 
 @Serializable

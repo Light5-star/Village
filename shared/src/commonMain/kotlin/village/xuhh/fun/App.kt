@@ -83,7 +83,8 @@ fun App() {
                             onLogoutClick = { currentTab = AppTab.HOME },
                             onOrderClick = { requireLogin { showDetail = DetailRoute.Orders } },
                             onAddressClick = { requireLogin { showDetail = DetailRoute.Addresses } },
-                            onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } }
+                            onChangePasswordClick = { requireLogin { showDetail = DetailRoute.ChangePassword } },
+                            onCartClick = { requireLogin { showDetail = DetailRoute.Cart } }
                         )
                     }
                 }
@@ -97,6 +98,7 @@ sealed class DetailRoute {
     data class Product(val id: Long) : DetailRoute()
     data class News(val id: Long) : DetailRoute()
     data class ForumPost(val id: Long) : DetailRoute()
+    data object Cart : DetailRoute()
     data object Orders : DetailRoute()
     data object Addresses : DetailRoute()
     data object ChangePassword : DetailRoute()
@@ -113,8 +115,9 @@ private fun DetailScreen(
         is DetailRoute.Product -> ProductDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
         is DetailRoute.News -> NewsDetailScreen(id = route.id, onBack = onBack)
         is DetailRoute.ForumPost -> ForumPostDetailScreen(id = route.id, onBack = onBack, requireLogin = requireLogin)
+        is DetailRoute.Cart -> CartScreen(onBack = onBack)
         is DetailRoute.Orders -> OrdersScreen(onBack = onBack)
-        is DetailRoute.Addresses -> AddressesScreen(onBack = onBack)
+        is DetailRoute.Addresses -> AddressScreen(onBack = onBack)
         is DetailRoute.ChangePassword -> ChangePasswordScreen(onBack = onBack)
     }
 }
