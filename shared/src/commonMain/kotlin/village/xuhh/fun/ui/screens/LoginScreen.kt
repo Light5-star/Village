@@ -22,7 +22,8 @@ import village.xuhh.`fun`.ui.theme.*
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit = {},
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    showBackButton: Boolean = true
 ) {
     val viewModel: AuthViewModel = koinInject()
     val uiState by viewModel.uiState.collectAsState()
@@ -46,7 +47,7 @@ fun LoginScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
             title = if (isRegisterMode) "注册" else "登录",
-            onBack = onBack
+            onBack = if (showBackButton) onBack else null
         )
 
         Column(

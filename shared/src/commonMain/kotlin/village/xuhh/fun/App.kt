@@ -63,8 +63,9 @@ fun App(navState: NavigationState = rememberNavigationState()) {
     GlassTheme(isLight = isLightTheme) {
         val tokenManager: TokenManager = koinInject()
         var currentTab by remember { mutableStateOf(AppTab.HOME) }
-        var showLogin by remember { mutableStateOf(false) }
+        var showLogin by remember { mutableStateOf(!tokenManager.isLoggedIn) }
         var showDetail by remember { mutableStateOf<DetailRoute?>(null) }
+        var showLoginBackButton by remember { mutableStateOf(false) }
 
         // 保持 HomeScreen 的滚动位置
         val homeListState = rememberLazyListState()
@@ -89,14 +90,24 @@ fun App(navState: NavigationState = rememberNavigationState()) {
 
         val requireLogin: (() -> Unit) -> Unit = { action ->
             if (tokenManager.isLoggedIn) action()
-            else showLogin = true
+            else {
+                showLoginBackButton = true
+                showLogin = true
+            }
         }
 
         GradientBackground(modifier = Modifier.fillMaxSize()) {
             if (showLogin) {
                 LoginScreen(
-                    onLoginSuccess = { showLogin = false },
-                    onBack = { showLogin = false }
+                    onLoginSuccess = { 
+                        showLogin = false 
+                        showLoginBackButton = false
+                    },
+                    onBack = { 
+                        showLogin = false 
+                        showLoginBackButton = false
+                    },
+                    showBackButton = showLoginBackButton
                 )
             } else if (showDetail != null) {
                 DetailScreen(
