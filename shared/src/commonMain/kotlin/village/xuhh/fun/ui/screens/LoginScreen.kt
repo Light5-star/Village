@@ -57,7 +57,7 @@ fun LoginScreen(
             Spacer(Modifier.height(48.dp))
 
             Text(
-                "新桃源智界",
+                "乡村农旅",
                 style = MaterialTheme.typography.headlineLarge,
                 color = AppColors.textPrimary,
                 fontWeight = FontWeight.Bold

@@ -158,7 +158,7 @@ fun App(navState: NavigationState = rememberNavigationState()) {
                                 onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
                                 onProductClick = { showDetail = DetailRoute.Product(it) },
                                 onNewsClick = { showDetail = DetailRoute.News(it) },
-                                onActivityClick = { showDetail = DetailRoute.ActivityList }
+                                onActivityClick = { showDetail = DetailRoute.Activity(it) }
                             )
                             AppTab.MALL -> MallScreen(
                                 onProductClick = { showDetail = DetailRoute.Product(it) },

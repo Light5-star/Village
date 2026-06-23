@@ -99,7 +99,7 @@ fun MallScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = "特产商城",
+            title = "特色特产",
             actions = {
                 if (showSearch) {
                     TextButton(onClick = { searchQuery = keyword; showSearch = false }) { Text("搜索", color = AppColors.textPrimary) }
