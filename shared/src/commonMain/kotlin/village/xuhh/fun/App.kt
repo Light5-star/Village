@@ -147,8 +147,7 @@ fun App(navState: NavigationState = rememberNavigationState()) {
                                 onAttractionClick = { showDetail = DetailRoute.Attraction(it) },
                                 onProductClick = { showDetail = DetailRoute.Product(it) },
                                 onNewsClick = { showDetail = DetailRoute.News(it) },
-                                onActivityClick = { showDetail = DetailRoute.ActivityList },
-                                onDiseaseClick = { showDetail = DetailRoute.Disease }
+                                onActivityClick = { showDetail = DetailRoute.ActivityList }
                             )
                             AppTab.MALL -> MallScreen(
                                 onProductClick = { showDetail = DetailRoute.Product(it) },
@@ -194,7 +193,6 @@ sealed class DetailRoute {
     data object CreatePost : DetailRoute()
     data object Chat : DetailRoute()
     data object ActivityList : DetailRoute()
-    data object Disease : DetailRoute()
     data object EditProfile : DetailRoute()
     data object MyActivities : DetailRoute()
     data object MyPosts : DetailRoute()
@@ -230,7 +228,6 @@ private fun DetailScreen(
             onActivityClick = { onNavigate(DetailRoute.Activity(it)) },
             onBack = onBack
         )
-        is DetailRoute.Disease -> DiseaseScreen(onBack = onBack)
         is DetailRoute.EditProfile -> EditProfileScreen(onBack = onBack)
         is DetailRoute.MyActivities -> MyActivitiesScreen(onBack = onBack)
         is DetailRoute.MyPosts -> MyPostsScreen(

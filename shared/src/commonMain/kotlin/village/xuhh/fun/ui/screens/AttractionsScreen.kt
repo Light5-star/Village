@@ -78,7 +78,7 @@ fun AttractionsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
-            title = "景点导览",
+            title = "悦游乡村",
             onBack = onBack,
             actions = {
                 if (showSearch) {

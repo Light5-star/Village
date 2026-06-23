@@ -117,7 +117,7 @@ fun ActivityDetailScreen(
 
         AlertDialog(
             onDismissRequest = { showRegDialog = false },
-            title = { Text("活动报名", color = AppColors.textPrimary) },
+            title = { Text("乡野活动", color = AppColors.textPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("姓名") }, singleLine = true, colors = textFieldColors)

@@ -33,8 +33,7 @@ fun HomeScreen(
     onAttractionClick: (Long) -> Unit = {},
     onProductClick: (Long) -> Unit = {},
     onNewsClick: (Long) -> Unit = {},
-    onActivityClick: () -> Unit = {},
-    onDiseaseClick: () -> Unit = {}
+    onActivityClick: () -> Unit = {}
 ) {
     val viewModel: HomeViewModel = koinInject()
     val homeData by viewModel.homeData.collectAsState()
@@ -71,7 +70,6 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 QuickEntry("★", "活动", onClick = onActivityClick)
-                QuickEntry("✿", "病虫害", onClick = onDiseaseClick)
             }
         }
 
