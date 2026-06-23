@@ -1,6 +1,7 @@
 package village.xuhh.`fun`.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,10 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import village.xuhh.`fun`.api.ForumApi
@@ -30,18 +32,18 @@ fun ForumScreen(
     val api: ForumApi = koinInject()
     val scope = rememberCoroutineScope()
     var posts by remember { mutableStateOf<List<ForumPost>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(false) }
+    var isRequesting by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(true) }
     var isLoadingMore by remember { mutableStateOf(false) }
     var currentPage by remember { mutableStateOf(1) }
     var hasMore by remember { mutableStateOf(true) }
     var keyword by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
+    var loadError by remember { mutableStateOf(false) }
 
-    fun loadPage(page: Int, reset: Boolean = false) {
-        if (isLoading || isLoadingMore) return
-        if (reset) isLoading = true else isLoadingMore = true
-        scope.launch {
+    suspend fun loadWithRetry(page: Int, maxRetries: Int = 3): Boolean {
+        repeat(maxRetries) { attempt ->
             try {
                 val response = api.getPosts(
                     current = page.toLong(),
@@ -50,21 +52,46 @@ fun ForumScreen(
                 )
                 if (response.isSuccess && response.data != null) {
                     val newItems = response.data.records
-                    posts = if (reset) newItems else posts + newItems
+                    posts = if (page == 1) newItems else posts + newItems
                     currentPage = page
                     hasMore = newItems.size >= 10
+                    return true
                 }
             } catch (_: Exception) {
-            } finally {
-                isLoading = false
-                isLoadingMore = false
             }
+            if (attempt < maxRetries - 1) {
+                delay(1000L * (attempt + 1))
+            }
+        }
+        return false
+    }
+
+    fun loadPage(page: Int, reset: Boolean = false) {
+        if (isRequesting) return
+        isRequesting = true
+        if (reset) {
+            isLoading = true
+            loadError = false
+        } else {
+            isLoadingMore = true
+        }
+        scope.launch {
+            val success = loadWithRetry(page)
+            if (!success && page == 1) {
+                loadError = true
+            }
+            isRequesting = false
+            isLoading = false
+            isLoadingMore = false
         }
     }
 
     LaunchedEffect(Unit) { loadPage(1, reset = true) }
-    LaunchedEffect(searchQuery) { loadPage(1, reset = true) }
-
+    LaunchedEffect(searchQuery) {
+        currentPage = 1
+        hasMore = true
+        loadPage(1, reset = true)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         GlassTopBar(
@@ -106,10 +133,19 @@ fun ForumScreen(
             }
         }
 
-        if (isLoading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AppColors.accent) }
-        } else {
-            LazyColumn(
+        when {
+            isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = AppColors.accent)
+            }
+            loadError -> Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                detectTapGestures(onTap = { loadPage(1, reset = true) })
+            }, contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("加载失败", style = MaterialTheme.typography.titleLarge, color = AppColors.textPrimary)
+                    Text("点击屏幕或点击上方刷新按钮重试", style = MaterialTheme.typography.bodyMedium, color = AppColors.textSecondary, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+            else -> LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -140,11 +176,16 @@ fun ForumScreen(
                     }
                 }
             }
+        }
 
+        // 自动加载更多（仅在非请求中、非错误状态下）
+        if (!isRequesting && !loadError) {
             val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val totalItems = listState.layoutInfo.totalItemsCount
             LaunchedEffect(lastVisibleIndex, totalItems) {
-                if (lastVisibleIndex >= totalItems - 2 && hasMore && !isLoading && !isLoadingMore) loadPage(currentPage + 1)
+                if (lastVisibleIndex >= totalItems - 2 && hasMore) {
+                    loadPage(currentPage + 1)
+                }
             }
         }
     }
